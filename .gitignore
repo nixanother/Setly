@@ -1,0 +1,21 @@
+# Derleme çıktıları
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# GİZLİ: canlı veritabanı şifresi ve yayımlama ayarları (asla GitHub'a gitmez)
+appsettings.Production.json
+Properties/PublishProfiles/
+
+# Yerel veritabanı (içinde kullanıcı verileri var)
+*.db
+*.db-shm
+*.db-wal
+
+# Kullanıcıların yüklediği fotoğraflar
+wwwroot/uploads/
+
+# Sunum, giriş bilgileri ve diğer kişisel dosyalar
+Claude outputs/

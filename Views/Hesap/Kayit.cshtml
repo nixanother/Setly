@@ -1,0 +1,70 @@
+﻿@{
+    ViewData["Title"] = "Kayıt Ol";
+    var rol = (string?)ViewBag.Rol ?? "Musteri";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="mb-1">Kayıt Ol</h2>
+                <p class="text-muted mb-4">Setly'ye sporcu ya da koç olarak katıl.</p>
+
+                <form asp-action="Kayit" method="post">
+                    <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+
+                    <label class="form-label">Hesap türü</label>
+                    <div class="btn-group w-100 mb-3" role="group">
+                        <input type="radio" class="btn-check" name="rol" id="rolMusteri" value="Musteri" @(rol == "Musteri" ? "checked" : "") />
+                        <label class="btn btn-outline-secondary" for="rolMusteri">Müşteri (Danışan)</label>
+                        <input type="radio" class="btn-check" name="rol" id="rolKoc" value="Koc" @(rol == "Koc" ? "checked" : "") />
+                        <label class="btn btn-outline-secondary" for="rolKoc">Koç (PT)</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ad Soyad</label>
+                        <input name="adSoyad" value="@ViewBag.AdSoyad" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input type="email" name="eposta" value="@ViewBag.Eposta" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" name="sifre" class="form-control" minlength="6" required />
+                        <div class="form-text">En az 6 karakter.</div>
+                    </div>
+
+                    <div id="kocAlanlari" class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Unvan</label>
+                            <input name="unvan" class="form-control" placeholder="Örn: Fitness Eğitmeni" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Uzmanlık</label>
+                            <input name="uzmanlik" class="form-control" placeholder="Örn: Kas Gelişimi" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-ana w-100">Kayıt Ol</button>
+                </form>
+
+                <p class="text-center small mt-3 mb-0">
+                    Zaten hesabın var mı? <a asp-action="Giris">Giriş yap</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Unvan ve uzmanlık alanları sadece koç seçilince görünsün
+        function alanlariGuncelle() {
+            document.getElementById('kocAlanlari').style.display =
+                document.getElementById('rolKoc').checked ? '' : 'none';
+        }
+        document.querySelectorAll('input[name=rol]').forEach(r => r.addEventListener('change', alanlariGuncelle));
+        alanlariGuncelle();
+    </script>
+}

@@ -1,0 +1,52 @@
+@model List<PTApp.Models.Musteri>
+@{
+    ViewData["Title"] = "Müşteriler";
+}
+
+<h2 class="mb-1">Müşteriler</h2>
+<p class="text-muted mb-4">Müşterilerin koçları ve son ölçümleri. Gizli bilgileri sadece müşterinin kendisi ve koçu görebilir.</p>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Koçu</th>
+                <th>Son Kilo</th>
+                <th>Değişim</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                var kayitlar = m.Ilerlemeler.OrderBy(i => i.Tarih).ToList();
+                var ilk = kayitlar.FirstOrDefault();
+                var son = kayitlar.LastOrDefault();
+                var fark = (ilk != null && son != null) ? son.Kilo - ilk.Kilo : 0;
+                <tr>
+                    <td>
+                        @m.AdSoyad
+                        @if (User.MusteriId() == m.MusteriId)
+                        {
+                            <span class="badge rozet ms-1">Sen</span>
+                        }
+                    </td>
+                    <td>@(m.SecilenKoc?.AdSoyad ?? "Seçilmedi")</td>
+                    @if (!User.IlerlemeGorebilir(m))
+                    {
+                        <td colspan="2"><span class="badge text-bg-secondary">🔒 Gizli</span></td>
+                    }
+                    else
+                    {
+                        <td>@(son != null ? son.Kilo.ToString("0.0") + " kg" : "-")</td>
+                        <td>@(son != null ? (fark > 0 ? "+" : "") + fark.ToString("0.0") + " kg" : "-")</td>
+                    }
+                    <td class="text-end">
+                        <a asp-action="Detay" asp-route-id="@m.MusteriId" class="btn btn-sm btn-ana">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

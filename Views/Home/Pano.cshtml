@@ -1,0 +1,527 @@
+﻿@model PTApp.Models.PanoModel
+@{
+    ViewData["Title"] = "Panom";
+    var ben = Model.Ben;
+    var ilkAd = ben.Ad.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? ben.Ad;
+    var bugunAnahtar = DateTime.Today.ToString("yyyyMMdd");
+
+    // Kilo grafiği: her kayıt bir nokta, yanında değeri ve bir öncekine göre değişimi
+    var kilolar = Model.SonKilolar;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    double? sonKilo = kilolar.LastOrDefault()?.Kilo;
+    double? kiloFark = kilolar.Count >= 2 ? Math.Round(kilolar.Last().Kilo - kilolar.First().Kilo, 1) : null;
+    var noktalar = new List<(double X, double Y, PTApp.Models.Ilerleme Kayit, double? Fark)>();
+    string cizgi = "", alan = "";
+    if (kilolar.Count >= 1)
+    {
+        double min = kilolar.Min(k => k.Kilo), max = kilolar.Max(k => k.Kilo);
+        if (max - min < 1) { min -= 0.5; max += 0.5; }
+        for (var i = 0; i < kilolar.Count; i++)
+        {
+            var x = kilolar.Count == 1 ? 50 : 6 + i * 88.0 / (kilolar.Count - 1);   // kenarlarda boşluk kalsın
+            var y = 22 + (max - kilolar[i].Kilo) / (max - min) * 60;                   // üstte etiket için yer
+            double? fark = i == 0 ? null : Math.Round(kilolar[i].Kilo - kilolar[i - 1].Kilo, 1);
+            noktalar.Add((Math.Round(x, 2), Math.Round(y, 2), kilolar[i], fark));
+        }
+        cizgi = "M" + string.Join(" L", noktalar.Select(n => n.X.ToString(inv) + " " + n.Y.ToString(inv)));
+        alan = cizgi + $" L{noktalar.Last().X.ToString(inv)} 100 L{noktalar.First().X.ToString(inv)} 100 Z";
+    }
+    string FarkYazi(double? f) => f == null ? "" : f == 0 ? "±0" : (f > 0 ? "+" : "−") + Math.Abs(f.Value).ToString("0.#", tr);
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success pano-mesaj">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<!-- ===== Karşılama ===== -->
+<section class="pano-ust" data-reveal>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="position-relative d-flex flex-column flex-md-row align-items-md-center gap-4">
+        <div class="pano-av">
+            <partial name="~/Views/Sosyal/_Avatar.cshtml" model="ben" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-lg" } }' />
+        </div>
+        <div class="flex-grow-1">
+            <div class="pano-tarih">@Model.Tarih</div>
+            <h1 class="pano-selam">@Model.Selam, @ilkAd 👋</h1>
+            <p class="mb-0 opacity-75">
+                @if (ben.KocMu)
+                {
+                    <text>@(Model.GelenTalepler.Count > 0 ? $"{Model.GelenTalepler.Count} yeni koçluk talebin seni bekliyor." : "Sporcuların seni bekliyor. Bugün kimin programını güncelliyorsun?")</text>
+                }
+                else
+                {
+                    <text>@(Model.BugununProgrami.Count > 0 ? "Bugünün antrenmanı hazır. Hadi başlayalım! 💪" : "Bugün toparlanma günü. Esneme ve yürüyüş iyi gelir.")</text>
+                }
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (ben.KocMu)
+            {
+                <a asp-controller="Koclar" asp-action="RutinEkle" asp-route-id="@ben.KocId" class="btn btn-cam">+ Rutin Ekle</a>
+                <a asp-controller="Koclar" asp-action="Detay" asp-route-id="@ben.KocId" class="btn btn-cam">Koç Panelim</a>
+            }
+            else
+            {
+                <a asp-controller="Musteriler" asp-action="Detay" asp-route-id="@ben.MusteriId" class="btn btn-cam">Program & Takip</a>
+            }
+            <a asp-controller="Sosyal" asp-action="Index" class="btn btn-cam">✍️ Paylaş</a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Sayı kutucukları ===== -->
+<div class="row g-3 my-1">
+    @if (ben.KocMu)
+    {
+        <div class="col-6 col-lg-3" data-reveal><div class="sayi-kutu" style="--renk:#4f46e5"><span class="sk-ikon">🏋️</span><strong data-say="@Model.Sporcularim.Count">0</strong><small>Sporcum</small></div></div>
+        <div class="col-6 col-lg-3" data-reveal data-gecikme="1"><div class="sayi-kutu" style="--renk:#ec4899"><span class="sk-ikon">📩</span><strong data-say="@Model.GelenTalepler.Count">0</strong><small>Bekleyen talep</small></div></div>
+        <div class="col-6 col-lg-3" data-reveal data-gecikme="2"><div class="sayi-kutu" style="--renk:#06b6d4"><span class="sk-ikon">📋</span><strong data-say="@(Model.Koc?.Rutinler.Count ?? 0)">0</strong><small>Rutinim</small></div></div>
+        <div class="col-6 col-lg-3" data-reveal data-gecikme="3"><div class="sayi-kutu" style="--renk:#8b5cf6"><span class="sk-ikon">👥</span><strong data-say="@Model.Takipci">0</strong><small>Takipçi</small></div></div>
+    }
+    else
+    {
+        <div class="col-6 col-lg-3" data-reveal>
+            <div class="sayi-kutu" style="--renk:#4f46e5">
+                <span class="sk-ikon">⚖️</span>
+                <strong>@(sonKilo?.ToString("0.#") ?? "–")<em> kg</em></strong>
+                <small>
+                    Son kilo
+                    @if (kiloFark != null)
+                    {
+                        <b class="@(kiloFark <= 0 ? "text-success" : "text-danger")">@(kiloFark > 0 ? "+" : "")@(kiloFark?.ToString("0.#"))</b>
+                    }
+                </small>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3" data-reveal data-gecikme="1"><div class="sayi-kutu @(Model.Seri >= 2 ? "seri-aktif" : "")" style="--renk:#f97316"><span class="sk-ikon alev">🔥</span><strong data-say="@Model.Seri">0</strong><small>Günlük seri</small></div></div>
+        <div class="col-6 col-lg-3" data-reveal data-gecikme="2"><div class="sayi-kutu" style="--renk:#06b6d4"><span class="sk-ikon">📅</span><strong><span data-say="@Model.BuHaftaGun">0</span><em> / 7</em></strong><small>Bu hafta antrenman</small></div></div>
+        <div class="col-6 col-lg-3" data-reveal data-gecikme="3"><div class="sayi-kutu" style="--renk:#ec4899"><span class="sk-ikon">👥</span><strong data-say="@Model.Takipci">0</strong><small>Takipçi</small></div></div>
+    }
+</div>
+
+<div class="row g-4 mt-1">
+    <!-- ===== Sol sütun ===== -->
+    <div class="col-lg-8">
+        @if (!ben.KocMu)
+        {
+            <!-- Bugünün antrenmanı -->
+            <div class="card pano-kart mb-4" data-reveal>
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h5 class="mb-0">@Model.ProgramBaslik</h5>
+                            @if (Model.BugununProgrami.Count > 0)
+                            {
+                                <small class="text-muted">Yaptıkça işaretle, ilerlemeni gör</small>
+                            }
+                        </div>
+                        @if (Model.BugununProgrami.Count > 0)
+                        {
+                            <div class="halka halka-buyuk" id="antrenmanHalka" style="--yuzde: 0"><span id="antrenmanYuzde">0%</span></div>
+                        }
+                    </div>
+
+                    <div class="hafta-serit mb-3">
+                        @foreach (var h in Model.Hafta)
+                        {
+                            <div class="hafta-gun @(h.Yapildi ? "yapildi" : "") @(h.Bugun ? "bugun" : "")" title="@h.Gun.ToString("dd.MM")">
+                                <span class="hg-nokta">@(h.Yapildi ? "✓" : "")</span>
+                                <small>@h.Kisa</small>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.BugunkuKayit != null)
+                    {
+                        <div class="bugun-tamam mb-3">
+                            <span class="fs-4">✅</span>
+                            <div class="flex-grow-1">
+                                <b>Bugünün antrenmanı kaydedildi!</b>
+                                <div class="small text-muted">
+                                    @Model.BugunkuKayit.TamamlananHareket/@Model.BugunkuKayit.ToplamHareket hareket
+                                    @if (Model.BugunkuKayit.SureDakika != null) { <text> · ⏱ @Model.BugunkuKayit.SureDakika dk</text> }
+                                    @if (Model.Seri >= 2) { <text> · 🔥 @Model.Seri günlük seri</text> }
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.ToplamHareket == 0)
+                    {
+                        <div class="bos-durum">
+                            <div class="fs-1">📝</div>
+                            <p class="mb-2">Henüz programın yok.</p>
+                            @if (Model.Kocum == null)
+                            {
+                                <a asp-controller="Koclar" asp-action="Index" class="btn btn-ana btn-sm">Bir koç seç</a>
+                            }
+                            else
+                            {
+                                <small class="text-muted">Koçun yakında programını atayacak.</small>
+                            }
+                        </div>
+                    }
+                    else if (Model.BugununProgrami.Count == 0)
+                    {
+                        <div class="bos-durum"><div class="fs-1">🧘</div><p class="mb-0">Bugün programında antrenman yok. Dinlen, yarın daha güçlü dön!</p></div>
+                    }
+                    else
+                    {
+                        <div class="antrenman-liste" data-anahtar="antrenman-@ben.MusteriId-@bugunAnahtar">
+                            @foreach (var p in Model.BugununProgrami)
+                            {
+                                var ad = p.HareketAdi.Contains(" · ") ? p.HareketAdi[(p.HareketAdi.IndexOf(" · ") + 3)..] : p.HareketAdi;
+                                <button type="button" class="antrenman-satir" data-id="@p.ProgramId">
+                                    <span class="tik"></span>
+                                    <span class="flex-grow-1 text-start fw-semibold">@ad</span>
+                                    <span class="set-rozet">@p.SetTekrar</span>
+                                </button>
+                            }
+                        </div>
+                        <div class="tebrik d-none" id="antrenmanTebrik">🎉 Harika! Bütün hareketleri bitirdin. Şimdi kaydetmeyi unutma 👇</div>
+
+                        if (Model.BugunkuKayit == null)
+                        {
+                            <form asp-controller="Antrenman" asp-action="Bitir" method="post" id="bitirForm" class="bitir-form mt-3">
+                                <input type="hidden" name="baslik" value="@Model.ProgramBaslik" />
+                                <input type="hidden" name="toplam" value="@Model.BugununProgrami.Count" />
+                                <div id="bitirSecilenler"></div>
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-4 col-md-2">
+                                        <input type="number" name="sure" min="1" max="599" class="form-control" placeholder="dk" title="Süre (dakika)" />
+                                    </div>
+                                    <div class="col-8 col-md-5">
+                                        <input name="not" maxlength="200" class="form-control" placeholder="Nasıl geçti? (isteğe bağlı)" />
+                                    </div>
+                                    <div class="col-12 col-md-5 d-flex align-items-center gap-2">
+                                        <label class="form-check d-flex align-items-center gap-1 mb-0 small flex-shrink-0">
+                                            <input type="checkbox" name="paylas" value="true" class="form-check-input mt-0" checked /> Akışta paylaş
+                                        </label>
+                                        <button type="submit" class="btn btn-ana flex-grow-1" id="bitirButon" disabled>Antrenmanı Bitir</button>
+                                    </div>
+                                </div>
+                            </form>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Kilo gelişimi -->
+            <div class="card pano-kart mb-4" data-reveal>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <h5 class="mb-0">Kilo gelişimi</h5>
+                            <small class="text-muted">Son @kilolar.Count ölçüm · noktaların üstüne gel</small>
+                        </div>
+                        @if (kiloFark != null)
+                        {
+                            <span class="degisim notr" title="İlk ölçüme göre toplam değişim">
+                                @kilolar.First().Kilo.ToString("0.#", tr) → @kilolar.Last().Kilo.ToString("0.#", tr) kg
+                                <b>(@FarkYazi(kiloFark))</b>
+                            </span>
+                        }
+                    </div>
+
+                    @if (kilolar.Count == 0)
+                    {
+                        <div class="bos-durum py-3"><div class="fs-1">⚖️</div><p class="mb-0 text-muted">Henüz kilo kaydın yok. İlk ölçümünü aşağıdan gir.</p></div>
+                    }
+                    else
+                    {
+                        <div class="kilo-alan">
+                            <svg viewBox="0 0 100 100" class="kilo-grafik" preserveAspectRatio="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="kiloDolgu" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#8b5cf6" stop-opacity=".28" />
+                                        <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+                                    </linearGradient>
+                                    <linearGradient id="kiloCizgi" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#4f46e5" />
+                                        <stop offset="100%" stop-color="#ec4899" />
+                                    </linearGradient>
+                                </defs>
+                                <line x1="0" y1="22" x2="100" y2="22" class="kilo-izgara" vector-effect="non-scaling-stroke" />
+                                <line x1="0" y1="52" x2="100" y2="52" class="kilo-izgara" vector-effect="non-scaling-stroke" />
+                                <line x1="0" y1="82" x2="100" y2="82" class="kilo-izgara" vector-effect="non-scaling-stroke" />
+                                @if (noktalar.Count >= 2)
+                                {
+                                    <path d="@alan" fill="url(#kiloDolgu)" class="alan" />
+                                    <path d="@cizgi" fill="none" stroke="url(#kiloCizgi)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="cizgi" vector-effect="non-scaling-stroke" />
+                                }
+                            </svg>
+
+                            @foreach (var n in noktalar)
+                            {
+                                var sinif = n.Fark == null ? "" : n.Fark > 0 ? "artti" : n.Fark < 0 ? "azaldi" : "";
+                                <div class="kilo-nokta @sinif" style="left:@(n.X.ToString(inv))%;top:@(n.Y.ToString(inv))%" tabindex="0">
+                                    <span class="kn-deger">@n.Kayit.Kilo.ToString("0.#", tr)</span>
+                                    <span class="kn-ipucu">
+                                        <b>@n.Kayit.Tarih.ToString("d MMMM", tr)</b><br />
+                                        @n.Kayit.Kilo.ToString("0.#", tr) kg
+                                        @if (n.Fark != null) { <text> · önceki ölçüme göre <b>@FarkYazi(n.Fark)</b></text> }
+                                        @if (!string.IsNullOrWhiteSpace(n.Kayit.Notlar)) { <br /><i>“@n.Kayit.Notlar”</i> }
+                                    </span>
+                                </div>
+                            }
+                            @foreach (var n in noktalar)
+                            {
+                                <span class="kilo-tarih" style="left:@(n.X.ToString(inv))%">@n.Kayit.Tarih.ToString("dd.MM")</span>
+                            }
+                        </div>
+
+                        <!-- Ölçüm ölçüm değişim listesi -->
+                        <div class="kilo-liste mt-3">
+                            @for (var i = noktalar.Count - 1; i >= Math.Max(0, noktalar.Count - 4); i--)
+                            {
+                                var n = noktalar[i];
+                                <div class="kilo-satir">
+                                    <span class="ks-tarih">@n.Kayit.Tarih.ToString("d MMM", tr)</span>
+                                    <span class="ks-kilo">@n.Kayit.Kilo.ToString("0.#", tr) kg</span>
+                                    @if (n.Fark != null)
+                                    {
+                                        <span class="ks-fark @(n.Fark > 0 ? "artti" : n.Fark < 0 ? "azaldi" : "")">@(n.Fark > 0 ? "▲" : n.Fark < 0 ? "▼" : "•") @FarkYazi(n.Fark)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ks-fark">ilk ölçüm</span>
+                                    }
+                                    <span class="ks-not text-muted small">@n.Kayit.Notlar</span>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <form asp-controller="Musteriler" asp-action="IlerlemeEkle" asp-route-id="@ben.MusteriId" method="post" class="hizli-kilo mt-3">
+                        <input type="hidden" name="tarih" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <div class="row g-2">
+                            <div class="col-5 col-md-3">
+                                <div class="input-group">
+                                    <input name="kilo" class="form-control" placeholder="Kilo" inputmode="decimal" required aria-label="Bugünkü kilo" />
+                                    <span class="input-group-text">kg</span>
+                                </div>
+                            </div>
+                            <div class="col-7 col-md-6">
+                                <input name="notlar" class="form-control" placeholder="Not (isteğe bağlı)" aria-label="Not" />
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <button type="submit" class="btn btn-ana w-100">Ölçümü Kaydet</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Son antrenmanlar -->
+            <div class="card pano-kart mb-4" data-reveal>
+                <div class="card-body">
+                    <h5 class="mb-3">🗓️ Son antrenmanların</h5>
+                    @if (Model.SonAntrenmanlar.Count == 0)
+                    {
+                        <div class="bos-durum py-3"><p class="mb-0 text-muted">Henüz kayıtlı antrenmanın yok. İlkini bugün kaydet!</p></div>
+                    }
+                    @foreach (var a in Model.SonAntrenmanlar)
+                    {
+                        <div class="gecmis-satir">
+                            <div class="gecmis-tarih"><b>@a.Tarih.Day</b><small>@a.Tarih.ToString("MMM", new System.Globalization.CultureInfo("tr-TR"))</small></div>
+                            <div class="flex-grow-1 lh-sm">
+                                <div class="fw-semibold">@a.Baslik</div>
+                                <small class="text-muted">
+                                    @a.TamamlananHareket/@a.ToplamHareket hareket
+                                    @if (a.SureDakika != null) { <text> · @a.SureDakika dk</text> }
+                                    @if (!string.IsNullOrWhiteSpace(a.Not)) { <text> · “@a.Not”</text> }
+                                </small>
+                            </div>
+                            <div class="gecmis-cubuk" title="%@(a.ToplamHareket > 0 ? a.TamamlananHareket * 100 / a.ToplamHareket : 0)">
+                                <span style="width:@(a.ToplamHareket > 0 ? a.TamamlananHareket * 100 / a.ToplamHareket : 0)%"></span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Bekleyen talepler -->
+            <div class="card pano-kart mb-4" data-reveal>
+                <div class="card-body">
+                    <h5 class="mb-3">📩 Bekleyen koçluk talepleri <span class="badge rozet ms-1">@Model.GelenTalepler.Count</span></h5>
+                    @if (Model.GelenTalepler.Count == 0)
+                    {
+                        <div class="bos-durum py-3"><p class="mb-0 text-muted">Yeni talep yok. Rutin paylaşarak daha çok sporcuya ulaşabilirsin.</p></div>
+                    }
+                    @foreach (var t in Model.GelenTalepler)
+                    {
+                        <div class="talep-satir">
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">@t.Musteri?.AdSoyad <small class="text-muted fw-normal">· @Zaman.Once(t.Tarih)</small></div>
+                                <small class="text-muted">@(string.IsNullOrWhiteSpace(t.Mesaj) ? "(Not bırakılmamış)" : t.Mesaj)</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form asp-controller="Koclar" asp-action="TalepYanitla" asp-route-id="@t.TalepId" method="post">
+                                    <input type="hidden" name="kabul" value="true" />
+                                    <button type="submit" class="btn btn-sm btn-success">Kabul</button>
+                                </form>
+                                <form asp-controller="Koclar" asp-action="TalepYanitla" asp-route-id="@t.TalepId" method="post">
+                                    <input type="hidden" name="kabul" value="false" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Sporcularım -->
+            <div class="card pano-kart mb-4" data-reveal>
+                <div class="card-body">
+                    <h5 class="mb-3">🏋️ Sporcularım</h5>
+                    @if (Model.Sporcularim.Count == 0)
+                    {
+                        <div class="bos-durum py-3"><p class="mb-0 text-muted">Henüz sporcun yok. Talepler geldikçe burada görünecek.</p></div>
+                    }
+                    @foreach (var s in Model.Sporcularim)
+                    {
+                        var harf = string.Concat(s.Musteri.AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => x[0]));
+                        <a asp-controller="Musteriler" asp-action="Detay" asp-route-id="@s.Musteri.MusteriId" class="sporcu-satir">
+                            @if (!string.IsNullOrEmpty(s.Musteri.ProfilFoto))
+                            {
+                                <img src="@s.Musteri.ProfilFoto" class="av av-sm" alt="" />
+                            }
+                            else
+                            {
+                                <span class="av av-sm av-harf" style="background:var(--pt-gradyan)">@harf</span>
+                            }
+                            <div class="flex-grow-1 lh-sm">
+                                <div class="fw-semibold">@s.Musteri.AdSoyad</div>
+                                <small class="text-muted">
+                                    @s.HareketSayisi hareket · bu hafta @s.BuHaftaGun gün
+                                    @if (s.Seri >= 2) { <text> · 🔥 @s.Seri</text> }
+                                    @if (s.SonKayit != null)
+                                    {
+                                        <text> · son kayıt @Zaman.Once(s.SonKayit.Tarih)</text>
+                                    }
+                                </small>
+                            </div>
+                            @if (s.SonKayit != null)
+                            {
+                                <div class="text-end lh-sm">
+                                    <div class="fw-bold">@s.SonKayit.Kilo.ToString("0.#") kg</div>
+                                    @if (s.Degisim != null)
+                                    {
+                                        <small class="@(s.Degisim <= 0 ? "text-success" : "text-danger") fw-semibold">@(s.Degisim > 0 ? "+" : "")@(s.Degisim?.ToString("0.#"))</small>
+                                    }
+                                </div>
+                            }
+                            <span class="ok">→</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- ===== Sağ sütun ===== -->
+    <div class="col-lg-4">
+        @if (!ben.KocMu)
+        {
+            <div class="card pano-kart mb-4 kocum-kart" data-reveal>
+                <div class="card-body">
+                    <small class="text-uppercase fw-bold text-muted ls">Koçun</small>
+                    @if (Model.Kocum != null)
+                    {
+                        var kh = string.Concat(Model.Kocum.AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => x[0]));
+                        <div class="d-flex align-items-center gap-3 mt-2">
+                            @if (!string.IsNullOrEmpty(Model.Kocum.ProfilFoto))
+                            {
+                                <img src="@Model.Kocum.ProfilFoto" class="av av-lg" alt="@Model.Kocum.AdSoyad" />
+                            }
+                            else
+                            {
+                                <span class="av av-lg av-harf" style="background:var(--pt-gradyan)">@kh</span>
+                            }
+                            <div>
+                                <h6 class="mb-0">@Model.Kocum.AdSoyad</h6>
+                                <small class="text-muted">@Model.Kocum.Unvan</small>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <a asp-controller="Mesaj" asp-action="Baslat" asp-route-kocId="@Model.Kocum.KocId" class="btn btn-ana btn-sm flex-fill">💬 Koçuna yaz</a>
+                            <a asp-controller="Koclar" asp-action="Detay" asp-route-id="@Model.Kocum.KocId" class="btn btn-cizgi btn-sm flex-fill">Rutinleri</a>
+                        </div>
+                    }
+                    else if (Model.BekleyenTalep != null)
+                    {
+                        <p class="mt-2 mb-2">⏳ <b>@Model.BekleyenTalep.Koc?.AdSoyad</b> adlı koça gönderdiğin talep yanıt bekliyor.</p>
+                    }
+                    else
+                    {
+                        <p class="mt-2 mb-2">Henüz bir koçun yok.</p>
+                        <a asp-controller="Koclar" asp-action="Index" class="btn btn-ana btn-sm w-100">Koçları keşfet</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="card pano-kart mb-4" data-reveal>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0">🔥 Akıştan</h6>
+                    <a asp-controller="Sosyal" asp-action="Index" class="small">Tümü →</a>
+                </div>
+                @if (Model.Akistan.Count == 0)
+                {
+                    <p class="small text-muted mb-0">Henüz gönderi yok.</p>
+                }
+                @foreach (var g in Model.Akistan)
+                {
+                    <a asp-controller="Sosyal" asp-action="Index" asp-fragment="g@(g.Gonderi.GonderiId)" class="akis-mini">
+                        <partial name="~/Views/Sosyal/_Avatar.cshtml" model="g.Yazar" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-sm" } }' />
+                        <div class="flex-grow-1 overflow-hidden">
+                            <div class="small"><b>@g.Yazar.Ad</b> <span class="text-muted">· @Zaman.Once(g.Gonderi.Tarih)</span></div>
+                            <div class="small akis-mini-metin">@g.Gonderi.Metin</div>
+                            <div class="small text-muted mt-1">❤️ @g.BegeniSayisi &nbsp; 💬 @g.YorumSayisi</div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+
+        @if (Model.Onerilenler.Count > 0)
+        {
+            <div class="card pano-kart mb-4" data-reveal>
+                <div class="card-body">
+                    <h6 class="mb-3">Kimi takip etsem?</h6>
+                    @foreach (var k in Model.Onerilenler)
+                    {
+                        <div class="d-flex align-items-center gap-2 mb-3 oneri">
+                            <a asp-controller="Sosyal" asp-action="Profil" asp-route-id="@k.KullaniciId">
+                                <partial name="~/Views/Sosyal/_Avatar.cshtml" model="k" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-sm" } }' />
+                            </a>
+                            <div class="flex-grow-1 lh-sm overflow-hidden">
+                                <a asp-controller="Sosyal" asp-action="Profil" asp-route-id="@k.KullaniciId" class="kisi-ad fw-semibold small text-truncate d-block">@k.Ad</a>
+                                <span class="small text-muted">@k.AltBaslik</span>
+                            </div>
+                            <form asp-controller="Sosyal" asp-action="TakipEt" asp-route-id="@k.KullaniciId" method="post" class="takip-form">
+                                <input type="hidden" name="donus" value="/" />
+                                <button type="submit" class="btn btn-sm btn-takip">Takip Et</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/sosyal.js" asp-append-version="true"></script>
+    <script src="~/js/pano.js" asp-append-version="true"></script>
+}

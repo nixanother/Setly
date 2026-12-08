@@ -1,0 +1,219 @@
+﻿@inject PTApp.Data.AppDbContext Db
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Setly</title>
+    <meta name="description" content="Setly: koçunu seç, programını takip et, gelişimini paylaş." />
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="alternate icon" href="~/favicon.ico" />
+    <link rel="apple-touch-icon" href="~/img/apple-touch-icon.png" />
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PTApp.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var girisli = User.Identity?.IsAuthenticated == true;
+        var benId = User.KullaniciId();
+        var okunmamis = girisli && benId != null ? Db.Bildirimler.Count(b => b.AliciId == benId && !b.Okundu) : 0;
+        var okunmamisMesaj = girisli ? MesajVeri.Okunmamis(Db, benId) : 0;
+        var aktifCtrl = ViewContext.RouteData.Values["controller"]?.ToString();
+        var aktifAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var profilim = aktifCtrl == "Sosyal" && aktifAction == "Profil" && ViewContext.RouteData.Values["id"]?.ToString() == benId?.ToString();
+        string Aktif(string ctrl, string? action = null) =>
+            aktifCtrl == ctrl && (action == null || aktifAction == action) ? "aktif" : "";
+        var panelUrl = User.KocMu()
+            ? Url.Action("Detay", "Koclar", new { id = User.KocId() })
+            : Url.Action("Detay", "Musteriler", new { id = User.MusteriId() });
+        var ilkHarf = string.Concat((User.Identity?.Name ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
+    }
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light ust-menu mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand marka" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/img/logo.svg" alt="" class="marka-logo" />Set<span class="gradyan-yazi">ly</span></a>
+
+                <div class="d-flex align-items-center gap-1 d-sm-none">
+                    @if (girisli)
+                    {
+                        <a asp-controller="Sosyal" asp-action="Ara" class="ust-ikon" aria-label="Ara">
+                            <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                        </a>
+                        <a asp-controller="Mesaj" asp-action="Index" class="ust-ikon zil" aria-label="Mesajlar">
+                            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+                            @if (okunmamisMesaj > 0)
+                            {
+                                <span class="zil-rozet">@(okunmamisMesaj > 9 ? "9+" : okunmamisMesaj.ToString())</span>
+                            }
+                        </a>
+                    }
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Menüyü aç">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @Aktif("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
+                        @if (girisli)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @(profilim ? "" : Aktif("Sosyal"))" asp-area="" asp-controller="Sosyal" asp-action="Index">🔥 Akış</a>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @Aktif("Koclar")" asp-area="" asp-controller="Koclar" asp-action="Index">Koçlar</a>
+                        </li>
+                        @if (girisli)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @Aktif("Musteriler")" asp-area="" asp-controller="Musteriler" asp-action="Index">Sporcular</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @Aktif("Home", "Hakkimizda")" asp-area="" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @Aktif("Home", "Iletisim")" asp-area="" asp-controller="Home" asp-action="Iletisim">İletişim</a>
+                            </li>
+                        }
+                    </ul>
+
+                    @if (girisli)
+                    {
+                        <form asp-controller="Sosyal" asp-action="Ara" method="get" class="ust-arama d-none d-lg-flex me-2" role="search">
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                            <input name="q" type="search" placeholder="Kişi, koç ya da gönderi ara..." aria-label="Ara" />
+                        </form>
+                    }
+
+                    <ul class="navbar-nav align-items-sm-center gap-2">
+                        @if (girisli)
+                        {
+                            <li class="nav-item d-none d-sm-block">
+                                <a class="nav-link text-dark zil @Aktif("Mesaj")" asp-controller="Mesaj" asp-action="Index" title="Mesajlar" aria-label="Mesajlar">
+                                    💬
+                                    @if (okunmamisMesaj > 0)
+                                    {
+                                        <span class="zil-rozet">@(okunmamisMesaj > 9 ? "9+" : okunmamisMesaj.ToString())</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item d-none d-sm-block">
+                                <a class="nav-link text-dark zil @Aktif("Bildirim")" asp-controller="Bildirim" asp-action="Index" title="Bildirimler" aria-label="Bildirimler">
+                                    🔔
+                                    @if (okunmamis > 0)
+                                    {
+                                        <span class="zil-rozet">@(okunmamis > 9 ? "9+" : okunmamis.ToString())</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link text-dark dropdown-toggle d-flex align-items-center gap-2 kullanici-menu" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="av av-xs av-harf" style="background:var(--pt-gradyan)">@ilkHarf</span>
+                                    <span>@User.Identity!.Name</span>
+                                    <span class="badge rozet">@(User.KocMu() ? "Koç" : "Sporcu")</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end acilir-menu">
+                                    <li><a class="dropdown-item" asp-controller="Sosyal" asp-action="Profil" asp-route-id="@benId">👤 Profilim</a></li>
+                                    <li><a class="dropdown-item" href="@panelUrl">@(User.KocMu() ? "📋 Koç Panelim" : "📈 Program & Takip")</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Mesaj" asp-action="Index">💬 Mesajlar @(okunmamisMesaj > 0 ? $"({okunmamisMesaj})" : "")</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Bildirim" asp-action="Index">🔔 Bildirimler @(okunmamis > 0 ? $"({okunmamis})" : "")</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Hesap" asp-action="Ayarlar">⚙️ Hesap Ayarları</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                                            <button type="submit" class="dropdown-item text-danger">↩ Çıkış Yap</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a></li>
+                            <li class="nav-item"><a class="btn btn-sm btn-ana" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted py-3">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; 2026 Setly · Sistem Analizi Projesi</span>
+            <nav class="alt-bilgi-linkler" aria-label="Alt bilgi">
+                <a asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a>
+                <a asp-controller="Koclar" asp-action="Index">Koçlar</a>
+                <a asp-controller="Home" asp-action="Iletisim">İletişim</a>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- Telefonda alttaki uygulama menüsü -->
+    <nav class="alt-menu d-sm-none" aria-label="Alt menü">
+        @if (girisli)
+        {
+            <a asp-controller="Home" asp-action="Index" class="@Aktif("Home", "Index")">
+                <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg><span>Ana Sayfa</span>
+            </a>
+            <a asp-controller="Sosyal" asp-action="Index" class="@(profilim ? "" : Aktif("Sosyal", "Index"))">
+                <svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z" /></svg><span>Akış</span>
+            </a>
+            <a asp-controller="Sosyal" asp-action="Index" asp-fragment="paylas" class="alt-paylas" aria-label="Paylaş">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+            </a>
+            <a asp-controller="Bildirim" asp-action="Index" class="@Aktif("Bildirim")">
+                <span class="alt-zil">
+                    <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0" /></svg>
+                    @if (okunmamis > 0)
+                    {
+                        <i>@(okunmamis > 9 ? "9+" : okunmamis.ToString())</i>
+                    }
+                </span><span>Bildirim</span>
+            </a>
+            <a asp-controller="Sosyal" asp-action="Profil" asp-route-id="@benId" class="@(profilim ? "aktif" : "")">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg><span>Profil</span>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Home" asp-action="Index" class="@Aktif("Home", "Index")">
+                <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg><span>Ana Sayfa</span>
+            </a>
+            <a asp-controller="Hesap" asp-action="Kayit" class="@Aktif("Hesap", "Kayit")">
+                <svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4" /><path d="M3 21c0-4 3-6 7-6M18 14v6M15 17h6" /></svg><span>Kayıt Ol</span>
+            </a>
+            <a asp-controller="Koclar" asp-action="Index" class="@Aktif("Koclar")">
+                <svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12" /></svg><span>Koçlar</span>
+            </a>
+            <a asp-controller="Hesap" asp-action="Giris" class="@Aktif("Hesap", "Giris")">
+                <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg><span>Giriş</span>
+            </a>
+        }
+    </nav>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/animasyon.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

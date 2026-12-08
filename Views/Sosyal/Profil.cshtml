@@ -1,0 +1,140 @@
+﻿@model PTApp.Models.ProfilSayfasi
+@{
+    var k = Model.Kisi;
+    ViewData["Title"] = k.Ad;
+    var donus = Context.Request.Path + Context.Request.QueryString;
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card profil-kart mb-4">
+            <div class="kapak kapak-buyuk"></div>
+            <div class="card-body pt-0">
+                <div class="d-flex flex-wrap align-items-end gap-3 profil-ust">
+                    <div class="profil-av-sarici">
+                        <partial name="_Avatar" model="k" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-xl" } }' />
+                    </div>
+                    <div class="flex-grow-1">
+                        <h3 class="mb-0">@k.Ad</h3>
+                        <div class="text-muted">
+                            @k.AltBaslik
+                            <span class="badge rozet ms-1">@(k.KocMu ? "Koç" : "Sporcu")</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        @if (Model.KendiProfilim)
+                        {
+                            if (k.KocMu)
+                            {
+                                <a asp-controller="Koclar" asp-action="Duzenle" asp-route-id="@k.KocId" class="btn btn-outline-secondary">Profili Düzenle</a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#profilDuzenle">Profili Düzenle</button>
+                            }
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-action="TakipEt" asp-route-id="@k.KullaniciId" method="post" class="takip-form">
+                                <input type="hidden" name="donus" value="@donus" />
+                                <button type="submit" class="btn btn-takip @(Model.BenTakipEdiyorum ? "takipte" : "")">
+                                    @(Model.BenTakipEdiyorum ? "Takip Ediliyor" : "Takip Et")
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="@donus" class="btn btn-takip">Takip Et</a>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(k.Biyografi))
+                {
+                    <p class="mt-3 mb-0 profil-bio">@k.Biyografi</p>
+                }
+
+                <div class="d-flex flex-wrap gap-4 mt-3 sayilar sayilar-yatay">
+                    <div><strong>@Model.GonderiSayisi</strong><span>Gönderi</span></div>
+                    <div><strong data-takipci>@Model.TakipciSayisi</strong><span>Takipçi</span></div>
+                    <div><strong>@Model.TakipSayisi</strong><span>Takip</span></div>
+                    <div><strong>@Model.AlinanBegeni</strong><span>Beğeni</span></div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @if (k.KocMu)
+                    {
+                        <a asp-controller="Koclar" asp-action="Detay" asp-route-id="@k.KocId" class="btn btn-sm btn-ana">Rutinleri ve Koç Profili</a>
+                    }
+                    else if (Model.IlerlemeLinkiGoster)
+                    {
+                        <a asp-controller="Musteriler" asp-action="Detay" asp-route-id="@k.MusteriId" class="btn btn-sm btn-ana">Program ve İlerleme</a>
+                    }
+                    else if (k.MusteriId != null)
+                    {
+                        <span class="badge text-bg-secondary p-2">🔒 İlerlemesi gizli</span>
+                    }
+                </div>
+
+                @if (Model.KendiProfilim && !k.KocMu)
+                {
+                    <div class="collapse mt-3" id="profilDuzenle">
+                        <form asp-action="ProfilGuncelle" method="post" enctype="multipart/form-data" class="border rounded-3 p-3 bg-light">
+                            <label class="form-label small fw-semibold">Ad soyad</label>
+                            <input name="adSoyad" value="@k.Ad" maxlength="60" class="form-control mb-3" required />
+                            <label class="form-label small fw-semibold">Profil fotoğrafı</label>
+                            <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" class="form-control mb-2" />
+                            @if (!string.IsNullOrEmpty(k.Foto))
+                            {
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" name="fotoKaldir" value="true" id="fotoKaldir" />
+                                    <label class="form-check-label small" for="fotoKaldir">Profil fotoğrafımı kaldır</label>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3"></div>
+                            }
+                            <label class="form-label small fw-semibold">Hakkımda</label>
+                            <textarea name="biyografi" rows="3" maxlength="300" class="form-control mb-3"
+                                      placeholder="Hedefin, sevdiğin spor, kendinden kısaca...">@k.Biyografi</textarea>
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <button type="submit" class="btn btn-ana">Kaydet</button>
+                                <a asp-controller="Hesap" asp-action="Ayarlar" class="small">E-posta ve şifre ayarları →</a>
+                            </div>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <h5 class="mb-3">Gönderiler</h5>
+        @if (Model.Gonderiler.Count == 0)
+        {
+            <div class="card"><div class="card-body text-center text-muted py-4">
+                @(Model.KendiProfilim ? "Henüz bir şey paylaşmadın." : "Henüz gönderi yok.")
+                @if (Model.KendiProfilim)
+                {
+                    <div class="mt-2"><a asp-action="Index" class="btn btn-sm btn-ana">Akışa git ve paylaş</a></div>
+                }
+            </div></div>
+        }
+        @foreach (var kart in Model.Gonderiler)
+        {
+            <partial name="_Gonderi" model="kart" />
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/sosyal.js" asp-append-version="true"></script>
+}

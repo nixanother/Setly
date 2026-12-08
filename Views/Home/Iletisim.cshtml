@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "İletişim";
+    var secili = ViewBag.Konu as string;
+}
+
+<section class="sayfa-hero sayfa-hero-kucuk">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-3"></div>
+    <div class="position-relative">
+        <span class="pill-rozet" data-reveal>✉️ İletişim</span>
+        <h1 class="sayfa-hero-baslik mt-3" data-reveal data-gecikme="1">Bize <span class="gradyan-yazi">yaz</span>.</h1>
+        <p class="sayfa-hero-metin" data-reveal data-gecikme="2">
+            Sorun, önerin ya da koç olarak aramıza katılmak mı istiyorsun? Formu doldur, mesajın doğrudan bize ulaşsın.
+        </p>
+    </div>
+</section>
+
+<div class="row g-4 mb-5">
+    <!-- Form -->
+    <div class="col-lg-7" data-reveal>
+        <div class="card pano-kart iletisim-kart">
+            <div class="card-body p-4">
+                @if (TempData["Mesaj"] != null)
+                {
+                    <div class="alert alert-success pano-mesaj">@TempData["Mesaj"]</div>
+                }
+                @if (ViewBag.Hata != null)
+                {
+                    <div class="alert alert-danger pano-mesaj">@ViewBag.Hata</div>
+                }
+
+                <form asp-controller="Home" asp-action="Iletisim" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="ilAd">Adın</label>
+                            <input id="ilAd" name="adSoyad" value="@ViewBag.AdSoyad" maxlength="60" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="ilEposta">E-posta</label>
+                            <input id="ilEposta" name="eposta" type="email" value="@ViewBag.Eposta" maxlength="100" class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold d-block">Konu</label>
+                            <div class="konu-secim">
+                                @foreach (var konu in PTApp.Controllers.HomeController.IletisimKonulari)
+                                {
+                                    var isaretli = konu == (secili ?? PTApp.Controllers.HomeController.IletisimKonulari[0]);
+                                    <label>
+                                        <input type="radio" name="konu" value="@konu" checked="@isaretli" />
+                                        <span>@konu</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" for="ilMesaj">Mesajın</label>
+                            <textarea id="ilMesaj" name="mesaj" rows="5" minlength="10" maxlength="2000" class="form-control" required
+                                      placeholder="Aklındakini yaz...">@ViewBag.MesajMetni</textarea>
+                        </div>
+                        <!-- Botlar için tuzak alan: insanlar görmez -->
+                        <div class="tuzak" aria-hidden="true">
+                            <label for="ilWeb">Web siten</label>
+                            <input id="ilWeb" name="web" tabindex="-1" autocomplete="off" />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-ana px-4">Gönder →</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bilgiler + SSS -->
+    <div class="col-lg-5">
+        <div class="bilgi-kart mb-3" data-reveal data-gecikme="1">
+            <span class="bilgi-ikon">📍</span>
+            <div>
+                <b>Konum</b>
+                <div class="text-muted small">Akdeniz Üniversitesi, Antalya</div>
+            </div>
+        </div>
+        <div class="bilgi-kart mb-3" data-reveal data-gecikme="2">
+            <span class="bilgi-ikon">🏋️</span>
+            <div>
+                <b>Koç olmak mı istiyorsun?</b>
+                <div class="text-muted small">Koç olarak <a asp-controller="Hesap" asp-action="Kayit">kaydol</a>, profilini doldur ve sporcularını kabul etmeye başla.</div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mt-4 mb-3" data-reveal>Sık sorulanlar</h5>
+        <div class="accordion sss" id="sss" data-reveal>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s1">Setly ücretli mi?</button>
+                </h2>
+                <div id="s1" class="accordion-collapse collapse" data-bs-parent="#sss">
+                    <div class="accordion-body">Hayır, kayıt olmak ve tüm özellikleri kullanmak ücretsiz.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s2">Koçumu nasıl değiştiririm?</button>
+                </h2>
+                <div id="s2" class="accordion-collapse collapse" data-bs-parent="#sss">
+                    <div class="accordion-body">Koçlar sayfasından yeni koçuna talep gönder. Kabul ettiğinde koçun değişir.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s3">İlerlememi kimler görebilir?</button>
+                </h2>
+                <div id="s3" class="accordion-collapse collapse" data-bs-parent="#sss">
+                    <div class="accordion-body">Kendi panelinden ilerlemeni gizleyebilirsin. Gizliyse sadece sen ve koçun görür.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s4">Hesabımı silebilir miyim?</button>
+                </h2>
+                <div id="s4" class="accordion-collapse collapse" data-bs-parent="#sss">
+                    <div class="accordion-body">Evet. Hesap Ayarları sayfasının en altından hesabını ve tüm verilerini kalıcı olarak silebilirsin.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

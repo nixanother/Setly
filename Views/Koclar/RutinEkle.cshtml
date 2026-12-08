@@ -1,0 +1,31 @@
+@{
+    var koc = (PTApp.Models.Koc)ViewBag.Koc;
+    ViewData["Title"] = "Rutin Ekle";
+}
+
+<a asp-action="Detay" asp-route-id="@koc.KocId" class="text-decoration-none small">&larr; @koc.AdSoyad profiline dön</a>
+<h2 class="my-3">Yeni Rutin Paylaş</h2>
+
+<div class="card shadow-sm form-kart">
+    <div class="card-body">
+        <form asp-action="RutinEkle" asp-route-id="@koc.KocId" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Başlık</label>
+                <input name="baslik" class="form-control" placeholder="Örn: Upper / Lower Split" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Açıklama</label>
+                <textarea name="aciklama" rows="4" class="form-control" placeholder="Kaç gün, hangi hareketler, kimin için..."></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Görsel (isteğe bağlı)</label>
+                <input type="file" name="gorsel" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                <div class="form-text">JPG, PNG veya WEBP, en fazla 5 MB.</div>
+            </div>
+
+            <button type="submit" class="btn btn-ana">Paylaş</button>
+        </form>
+    </div>
+</div>

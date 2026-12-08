@@ -1,0 +1,34 @@
+﻿@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center g-4">
+    <div class="col-md-8 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="mb-1">Giriş Yap</h2>
+                <p class="text-muted mb-4">Koç ya da sporcu hesabınla giriş yap.</p>
+
+                <form asp-action="Giris" method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                    <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input type="email" name="eposta" value="@ViewBag.Eposta" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" name="sifre" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-ana w-100">Giriş Yap</button>
+                </form>
+
+                <p class="text-center small mt-3 mb-0">
+                    Hesabın yok mu? <a asp-action="Kayit">Kayıt ol</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,283 @@
+﻿@model PTApp.Models.AnasayfaModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var girisli = User.Identity?.IsAuthenticated == true;
+    var hareketler = new[] { "Bench Press", "Squat", "Deadlift", "Lat Pulldown", "Shoulder Press", "Leg Press", "Preacher Curl", "Hip Thrust", "Plank", "Burpee", "Kettlebell Swing", "Romanian Deadlift" };
+}
+
+<!-- ================= HERO ================= -->
+<section class="ana-hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="row align-items-center g-5 position-relative">
+        <div class="col-lg-6">
+            <span class="pill-rozet" data-reveal>⚡ Koç · Sporcu · Topluluk tek uygulamada</span>
+
+            <h1 class="ana-baslik mt-3" data-reveal data-gecikme="1">
+                <span class="d-block">Antrenmanını</span>
+                <span class="d-block donen-sarici"><span class="donen gradyan-yazi" data-donen="planla.|kaydet.|paylaş.|geliştir.">planla.</span></span>
+                <span class="d-block ana-baslik-alt">Sınırlarını zorla.</span>
+            </h1>
+
+            <p class="ana-aciklama" data-reveal data-gecikme="2">
+                Sana uygun koçu seç, kişisel programını takip et, kilonu ve gelişimini grafikte gör.
+                Rutinlerini toplulukla paylaş, beğeni ve yorumlarla birbirinizi motive edin.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2" data-reveal data-gecikme="3">
+                @if (girisli)
+                {
+                    <a asp-controller="Sosyal" asp-action="Index" class="btn btn-ana btn-lg px-4">Akışa Git →</a>
+                }
+                else
+                {
+                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-ana btn-lg px-4">Ücretsiz Başla →</a>
+                }
+                <a asp-controller="Koclar" asp-action="Index" class="btn btn-cizgi btn-lg px-4">Koçları Keşfet</a>
+            </div>
+
+            <div class="istatistikler" data-reveal data-gecikme="4">
+                <div><strong data-say="@Model.KocSayisi">0</strong><span>Koç</span></div>
+                <div><strong data-say="@Model.SporcuSayisi">0</strong><span>Sporcu</span></div>
+                <div><strong data-say="@Model.GonderiSayisi">0</strong><span>Paylaşım</span></div>
+                <div><strong data-say="@Model.BegeniSayisi">0</strong><span>Beğeni</span></div>
+            </div>
+        </div>
+
+        <!-- Telefon görseli (tamamen CSS ile çizildi) -->
+        <div class="col-lg-6">
+            <div class="telefon-sahne" data-reveal data-gecikme="2">
+                <div class="telefon">
+                    <div class="telefon-centik"></div>
+                    <div class="telefon-ekran">
+                        <div class="ekran-ust">
+                            <div>
+                                <div class="ekran-kucuk">Bugün</div>
+                                <div class="ekran-baslik">Upper Gün 💪</div>
+                            </div>
+                            <div class="halka" style="--yuzde: 75">
+                                <span>75%</span>
+                            </div>
+                        </div>
+                        <div class="ekran-hareket bitti"><span class="tik">✓</span><div><b>Incline Press</b><small>3 × 8 · 60 kg</small></div></div>
+                        <div class="ekran-hareket bitti"><span class="tik">✓</span><div><b>Lat Pulldown</b><small>3 × 10 · 55 kg</small></div></div>
+                        <div class="ekran-hareket bitti"><span class="tik">✓</span><div><b>Shoulder Press</b><small>3 × 8 · 30 kg</small></div></div>
+                        <div class="ekran-hareket"><span class="tik"></span><div><b>Lateral Raise</b><small>3 × 12 · 8 kg</small></div></div>
+                        <div class="ekran-buton">Antrenmanı Bitir</div>
+                    </div>
+                </div>
+
+                <div class="yuzen-kart yk-1">
+                    <span class="yk-ikon" style="background:#fef9c3">🏆</span>
+                    <div><b>Yeni rekor!</b><small>Bench Press · 80 kg</small></div>
+                </div>
+                <div class="yuzen-kart yk-2">
+                    <span class="yk-ikon" style="background:#fce7f3">❤️</span>
+                    <div><b>24 beğeni</b><small>Koçun seni tebrik etti</small></div>
+                </div>
+                <div class="yuzen-kart yk-3">
+                    <div class="w-100">
+                        <div class="d-flex justify-content-between"><b>Kilo</b><small class="text-success fw-bold">−4,2 kg</small></div>
+                        <svg viewBox="0 0 120 40" class="mini-grafik" aria-hidden="true">
+                            <path d="M2 8 C 20 10, 30 14, 45 18 S 70 24, 85 28 S 110 34, 118 33" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= KAYAN HAREKET ŞERİDİ ================= -->
+<div class="kayan-serit" aria-hidden="true">
+    <div class="kayan-ic">
+        @for (var tekrar = 0; tekrar < 2; tekrar++)
+        {
+            foreach (var h in hareketler)
+            {
+                <span>@h</span><span class="nokta">✦</span>
+            }
+        }
+    </div>
+</div>
+
+<!-- ================= ÖZELLİKLER ================= -->
+<section class="ozellikler">
+    <div class="text-center mb-5" data-reveal>
+        <span class="bolum-etiket">Neler yapabilirsin?</span>
+        <h2 class="bolum-baslik">Spor salonundaki her şey, <span class="gradyan-yazi">cebinde.</span></h2>
+    </div>
+
+    <div class="row align-items-center g-5 ozellik">
+        <div class="col-md-6" data-reveal>
+            <span class="ozellik-no" style="--renk:#4f46e5">01</span>
+            <h3>Koçundan sana özel program</h3>
+            <p>Koçun hareketleri, set ve tekrar sayılarını sana göre ayarlar. Her gün ne yapacağını bilirsin, salonda vakit kaybetmezsin.</p>
+            <ul class="tikli-liste">
+                <li>Gün gün ayrılmış antrenman planı</li>
+                <li>Set, tekrar ve RIR bilgisi</li>
+                <li>Koç programı istediği an günceller</li>
+            </ul>
+        </div>
+        <div class="col-md-6" data-reveal data-gecikme="1">
+            <div class="gorsel-kart gk-mor">
+                <div class="program-satir"><span>Leg Press</span><em>2 × 6-8</em></div>
+                <div class="program-satir"><span>Smith Machine Squat</span><em>2 × 6-8</em></div>
+                <div class="program-satir"><span>Leg Extension</span><em>2 × 8-10</em></div>
+                <div class="program-satir"><span>Seated Leg Curl</span><em>3 × 8-10</em></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row align-items-center g-5 ozellik flex-md-row-reverse">
+        <div class="col-md-6" data-reveal>
+            <span class="ozellik-no" style="--renk:#06b6d4">02</span>
+            <h3>Gelişimini grafikle gör</h3>
+            <p>Kilonu ve notlarını tarih tarih kaydet. Hangi haftada ne kadar ilerlediğini tek bakışta gör, motivasyonun hiç düşmesin.</p>
+            <ul class="tikli-liste">
+                <li>Kilo ve not kaydı</li>
+                <li>İstersen ilerlemeni gizli tut</li>
+                <li>Sadece sen ve koçun görürsünüz</li>
+            </ul>
+        </div>
+        <div class="col-md-6" data-reveal data-gecikme="1">
+            <div class="gorsel-kart gk-turkuaz">
+                <div class="d-flex justify-content-between align-items-end mb-2">
+                    <div><div class="small opacity-75">8 haftalık değişim</div><div class="fs-3 fw-bold">−4,2 kg</div></div>
+                    <span class="badge bg-white text-dark">Hedefe %70</span>
+                </div>
+                <svg viewBox="0 0 300 120" class="buyuk-grafik" aria-hidden="true">
+                    <path class="alan" d="M0 20 C 40 24, 60 40, 100 48 S 160 70, 200 78 S 260 96, 300 100 L 300 120 L 0 120 Z" />
+                    <path class="cizgi" d="M0 20 C 40 24, 60 40, 100 48 S 160 70, 200 78 S 260 96, 300 100" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="row align-items-center g-5 ozellik">
+        <div class="col-md-6" data-reveal>
+            <span class="ozellik-no" style="--renk:#ec4899">03</span>
+            <h3>Toplulukla motive ol</h3>
+            <p>Antrenmanını, rutinini ya da yeni rekorunu paylaş. Arkadaşlarını ve koçlarını takip et, beğen, yorum yap. Yalnız antrenman yapmak zorunda değilsin.</p>
+            <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-ana mt-2">Topluluğa Katıl →</a>
+        </div>
+        <div class="col-md-6" data-reveal data-gecikme="1">
+            <div class="gorsel-kart gk-pembe">
+                <div class="mini-gonderi">
+                    <div class="d-flex align-items-center gap-2 mb-1"><span class="mini-av" style="background:#4f46e5">DS</span><b>Deniz</b><small class="opacity-75">· 2 sa</small></div>
+                    <div>Chest press'te 60'tan 75 kg'a çıktım 🎉</div>
+                    <div class="mini-aksiyon">❤️ 6 &nbsp; 💬 2</div>
+                </div>
+                <div class="mini-gonderi ms-4">
+                    <div class="d-flex align-items-center gap-2 mb-1"><span class="mini-av" style="background:#0f172a">AY</span><b>Ahmet Hoca</b><small class="opacity-75">· 1 sa</small></div>
+                    <div>Gurur duyuyorum, böyle devam! 🔥</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= KOÇLAR ================= -->
+@if (Model.Koclar.Count > 0)
+{
+    <section class="bolum">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4" data-reveal>
+            <div>
+                <span class="bolum-etiket">Koçlarla tanış</span>
+                <h2 class="bolum-baslik mb-0">Hedefine uygun koçu seç</h2>
+            </div>
+            <a asp-controller="Koclar" asp-action="Index" class="btn btn-cizgi">Tüm koçlar →</a>
+        </div>
+        <div class="row g-4">
+            @{ var sira = 0; }
+            @foreach (var koc in Model.Koclar)
+            {
+                var basHarf = string.Concat(koc.AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(p => p[0]));
+                <div class="col-md-4" data-reveal data-gecikme="@(sira++)">
+                    <a asp-controller="Koclar" asp-action="Detay" asp-route-id="@koc.KocId" class="koc-vitrin">
+                        @if (!string.IsNullOrEmpty(koc.ProfilFoto))
+                        {
+                            <img src="@koc.ProfilFoto" alt="@koc.AdSoyad" class="koc-vitrin-foto" />
+                        }
+                        else
+                        {
+                            <div class="koc-vitrin-foto koc-vitrin-harf">@basHarf</div>
+                        }
+                        <div class="koc-vitrin-bilgi">
+                            <h5 class="mb-0">@koc.AdSoyad</h5>
+                            <small>@koc.Unvan</small>
+                            <div class="mt-2 d-flex gap-2 flex-wrap">
+                                @if (!string.IsNullOrEmpty(koc.Uzmanlik))
+                                {
+                                    <span class="cam-rozet">@koc.Uzmanlik</span>
+                                }
+                                <span class="cam-rozet">@koc.Rutinler.Count rutin</span>
+                                <span class="cam-rozet">@koc.Musteriler.Count sporcu</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- ================= TOPLULUKTAN ================= -->
+@if (Model.SonGonderiler.Count > 0)
+{
+    <section class="bolum">
+        <div class="text-center mb-4" data-reveal>
+            <span class="bolum-etiket">Topluluktan</span>
+            <h2 class="bolum-baslik">Şu an neler paylaşılıyor?</h2>
+        </div>
+        <div class="row g-4">
+            @{ var sira2 = 0; }
+            @foreach (var kart in Model.SonGonderiler)
+            {
+                <div class="col-md-4" data-reveal data-gecikme="@(sira2++)">
+                    <a asp-controller="Sosyal" asp-action="Index" asp-fragment="g@(kart.Gonderi.GonderiId)" class="card h-100 ozet-gonderi text-decoration-none">
+                        @if (!string.IsNullOrEmpty(kart.Gonderi.GorselYolu))
+                        {
+                            <img src="@kart.Gonderi.GorselYolu" class="ozet-gorsel" alt="" loading="lazy" />
+                        }
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <partial name="~/Views/Sosyal/_Avatar.cshtml" model="kart.Yazar" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-sm" } }' />
+                                <div class="lh-sm">
+                                    <div class="fw-semibold text-dark">@kart.Yazar.Ad</div>
+                                    <small class="text-muted">@kart.Yazar.AltBaslik · @Zaman.Once(kart.Gonderi.Tarih)</small>
+                                </div>
+                            </div>
+                            <p class="text-dark mb-2 ozet-metin">@kart.Gonderi.Metin</p>
+                            <small class="text-muted">❤️ @kart.BegeniSayisi &nbsp; 💬 @kart.YorumSayisi</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- ================= SON ÇAĞRI ================= -->
+<section class="bolum">
+    <div class="row g-4">
+        <div class="col-md-6" data-reveal>
+            <div class="cagri cagri-sporcu">
+                <span class="cagri-ikon">🏋️</span>
+                <h3>Sporcu musun?</h3>
+                <p>Koçunu seç, programını al, gelişimini paylaş.</p>
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light fw-semibold">Sporcu olarak katıl</a>
+            </div>
+        </div>
+        <div class="col-md-6" data-reveal data-gecikme="1">
+            <div class="cagri cagri-koc">
+                <span class="cagri-ikon">📋</span>
+                <h3>Koç musun?</h3>
+                <p>Rutinlerini paylaş, sporcularına program ata, topluluğunu büyüt.</p>
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-lime fw-semibold">Koç olarak katıl</a>
+            </div>
+        </div>
+    </div>
+</section>

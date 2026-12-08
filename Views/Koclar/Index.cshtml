@@ -1,0 +1,76 @@
+@model List<PTApp.Models.Koc>
+@{
+    ViewData["Title"] = "Koçlar";
+    var uzmanliklar = ViewBag.Uzmanliklar as List<string> ?? new();
+    var q = ViewBag.Sorgu as string;
+    var secili = ViewBag.SeciliUzmanlik as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+        <span class="bolum-etiket">Koçlar</span>
+        <h2 class="bolum-baslik mb-0">Hedefine uygun koçu bul</h2>
+        <p class="text-muted mb-0">Profillerini ve rutinlerini incele, beğendiğine koçluk talebi gönder.</p>
+    </div>
+    <form asp-action="Index" method="get" class="buyuk-arama koc-arama" role="search">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input name="q" type="search" value="@q" placeholder="İsim ya da uzmanlık ara..." aria-label="Koç ara" />
+        @if (!string.IsNullOrEmpty(secili))
+        {
+            <input type="hidden" name="uzmanlik" value="@secili" />
+        }
+    </form>
+</div>
+
+@if (uzmanliklar.Count > 0)
+{
+    <div class="etiket-filtre mb-4">
+        <a asp-action="Index" asp-route-q="@q" class="etiket @(string.IsNullOrEmpty(secili) ? "secili" : "")">Tümü</a>
+        @foreach (var u in uzmanliklar)
+        {
+            <a asp-action="Index" asp-route-q="@q" asp-route-uzmanlik="@u" class="etiket @(secili == u ? "secili" : "")">@u</a>
+        }
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card pano-kart"><div class="card-body bos-durum py-5">
+        <div class="fs-1">🔍</div>
+        <p class="mb-2">Aramana uygun koç bulunamadı.</p>
+        <a asp-action="Index" class="btn btn-cizgi btn-sm">Filtreleri temizle</a>
+    </div></div>
+}
+
+<div class="row g-4">
+    @{ var sira = 0; }
+    @foreach (var koc in Model)
+    {
+        var basHarf = string.Concat(koc.AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
+        <div class="col-sm-6 col-lg-4" data-reveal data-gecikme="@(sira++ % 3)">
+            <a asp-action="Detay" asp-route-id="@koc.KocId" class="koc-vitrin">
+                @if (!string.IsNullOrEmpty(koc.ProfilFoto))
+                {
+                    <img src="@koc.ProfilFoto" alt="@koc.AdSoyad" class="koc-vitrin-foto" />
+                }
+                else
+                {
+                    <div class="koc-vitrin-foto koc-vitrin-harf">@basHarf</div>
+                }
+                <div class="koc-vitrin-bilgi">
+                    <h5 class="mb-0">@koc.AdSoyad</h5>
+                    <small>@koc.Unvan</small>
+                    <div class="mt-2 d-flex gap-2 flex-wrap">
+                        @if (!string.IsNullOrEmpty(koc.Uzmanlik))
+                        {
+                            <span class="cam-rozet">@koc.Uzmanlik</span>
+                        }
+                        <span class="cam-rozet">@koc.Rutinler.Count rutin</span>
+                        <span class="cam-rozet">@koc.Musteriler.Count sporcu</span>
+                    </div>
+                    <span class="koc-vitrin-git">Profili Gör →</span>
+                </div>
+            </a>
+        </div>
+    }
+</div>

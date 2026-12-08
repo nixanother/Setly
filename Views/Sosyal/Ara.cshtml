@@ -1,0 +1,74 @@
+@model List<PTApp.Models.GonderiKart>
+@{
+    var q = ViewBag.Sorgu as string ?? "";
+    ViewData["Title"] = string.IsNullOrEmpty(q) ? "Ara" : $"“{q}” araması";
+    var kisiler = ViewBag.Kisiler as List<PTApp.Models.SosyalKisi> ?? new();
+    var onerilenler = ViewBag.Onerilenler as List<PTApp.Models.SosyalKisi> ?? new();
+    var takipEttiklerim = ViewBag.TakipEttiklerim as HashSet<int> ?? new();
+    var etiketler = ViewBag.Etiketler as string[] ?? Array.Empty<string>();
+    var benId = User.KullaniciId();
+    var donus = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <form asp-action="Ara" method="get" class="buyuk-arama mb-3" role="search">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <input name="q" type="search" value="@q" placeholder="Kişi, koç, uzmanlık ya da gönderi ara..." autofocus aria-label="Ara" />
+            <button type="submit" class="btn btn-ana">Ara</button>
+        </form>
+
+        <div class="etiket-filtre mb-4">
+            <span class="small text-muted me-1">Hızlı:</span>
+            @foreach (var e in new[] { "Hipertrofi", "Kilo verme", "Mobilite", "HIIT" }.Concat(etiketler))
+            {
+                <a asp-action="Ara" asp-route-q="@e" class="etiket">@e</a>
+            }
+        </div>
+
+        @if (q.Length < 2)
+        {
+            if (onerilenler.Count > 0)
+            {
+                <h6 class="bildirim-grup">Tanıyor olabileceğin kişiler</h6>
+                <div class="card pano-kart"><div class="card-body p-2">
+                    @foreach (var k in onerilenler)
+                    {
+                        <partial name="_KisiSatir" model="k" view-data='new ViewDataDictionary(ViewData) { { "TakipEdiyorum", false }, { "Donus", donus } }' />
+                    }
+                </div></div>
+            }
+        }
+        else
+        {
+            <h6 class="bildirim-grup">Kişiler (@kisiler.Count)</h6>
+            if (kisiler.Count == 0)
+            {
+                <p class="text-muted small">“@q” ile eşleşen kişi bulunamadı.</p>
+            }
+            else
+            {
+                <div class="card pano-kart mb-4"><div class="card-body p-2">
+                    @foreach (var k in kisiler)
+                    {
+                        <partial name="_KisiSatir" model="k" view-data='new ViewDataDictionary(ViewData) { { "TakipEdiyorum", takipEttiklerim.Contains(k.KullaniciId) }, { "Donus", donus } }' />
+                    }
+                </div></div>
+            }
+
+            <h6 class="bildirim-grup">Gönderiler (@Model.Count)</h6>
+            if (Model.Count == 0)
+            {
+                <p class="text-muted small">“@q” geçen gönderi bulunamadı.</p>
+            }
+            foreach (var kart in Model)
+            {
+                <partial name="_Gonderi" model="kart" />
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/sosyal.js" asp-append-version="true"></script>
+}

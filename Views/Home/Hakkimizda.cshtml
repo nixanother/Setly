@@ -1,0 +1,130 @@
+@{
+    ViewData["Title"] = "Hakkımızda";
+    var girisli = User.Identity?.IsAuthenticated == true;
+}
+
+<!-- ================= GİRİŞ ================= -->
+<section class="sayfa-hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="position-relative">
+        <span class="pill-rozet" data-reveal>💜 Hakkımızda</span>
+        <h1 class="sayfa-hero-baslik mt-3" data-reveal data-gecikme="1">
+            Antrenman <span class="gradyan-yazi">tek başına</span><br />yapılmak zorunda değil.
+        </h1>
+        <p class="sayfa-hero-metin" data-reveal data-gecikme="2">
+            Setly; koçları, sporcuları ve spor yapan herkesi tek bir yerde buluşturan bir antrenman ve topluluk uygulaması.
+            Programını koçundan al, gelişimini kaydet, başarını paylaş.
+        </p>
+    </div>
+</section>
+
+<!-- ================= HİKAYE ================= -->
+<section class="bolum">
+    <div class="row g-5 align-items-center">
+        <div class="col-lg-6" data-reveal>
+            <span class="bolum-etiket">Hikayemiz</span>
+            <h2 class="bolum-baslik">Neden Setly?</h2>
+            <p class="hakkinda-metin">
+                Salona giden çoğu kişi aynı sorunları yaşıyor: Programı kâğıtta ya da not uygulamasında kayboluyor,
+                koçuyla iletişim mesajlaşma uygulamalarına dağılıyor, ilerlemesini takip edemediği için de motivasyonu düşüyor.
+            </p>
+            <p class="hakkinda-metin">
+                Setly bu dağınıklığı toplamak için doğdu. Koç, sporcusuna programını buradan atar; sporcu antrenmanını
+                buradan işaretler, kilosunu grafikte görür. Paylaşım akışı sayesinde de herkes birbirini motive eder.
+            </p>
+        </div>
+        <div class="col-lg-6" data-reveal data-gecikme="1">
+            <div class="row g-3">
+                <div class="col-6"><div class="sayi-kart"><strong data-say="@ViewBag.KocSayisi">0</strong><span>Koç</span></div></div>
+                <div class="col-6"><div class="sayi-kart sk-pembe"><strong data-say="@ViewBag.SporcuSayisi">0</strong><span>Sporcu</span></div></div>
+                <div class="col-6"><div class="sayi-kart sk-lime"><strong data-say="@ViewBag.RutinSayisi">0</strong><span>Rutin</span></div></div>
+                <div class="col-6"><div class="sayi-kart sk-koyu"><strong>7/24</strong><span>Erişim</span></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= DEĞERLER ================= -->
+<section class="bolum">
+    <div class="text-center mb-4" data-reveal>
+        <span class="bolum-etiket">Neye önem veriyoruz?</span>
+        <h2 class="bolum-baslik">Değerlerimiz</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4" data-reveal>
+            <div class="deger-kart" style="--renk:#4f46e5">
+                <span class="deger-ikon">🎯</span>
+                <h5>Kişiye özel</h5>
+                <p>Herkesin hedefi farklı. Programlar hazır şablon değil, koçun sana göre hazırladığı hareketlerden oluşur.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-reveal data-gecikme="1">
+            <div class="deger-kart" style="--renk:#ec4899">
+                <span class="deger-ikon">🤝</span>
+                <h5>Topluluk</h5>
+                <p>Beğeni, yorum ve takiple birbirini destekleyen bir çevre. Küçük bir ilerleme bile alkışı hak eder.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-reveal data-gecikme="2">
+            <div class="deger-kart" style="--renk:#06b6d4">
+                <span class="deger-ikon">🔒</span>
+                <h5>Gizlilik</h5>
+                <p>İlerlemeni kimin göreceğine sen karar verirsin. Sporcu bilgileri sadece üyelere açıktır.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= NASIL ÇALIŞIR ================= -->
+<section class="bolum">
+    <div class="text-center mb-4" data-reveal>
+        <span class="bolum-etiket">3 adımda</span>
+        <h2 class="bolum-baslik">Nasıl çalışır?</h2>
+    </div>
+    <div class="adimlar">
+        <div class="adim" data-reveal>
+            <span class="adim-no">1</span>
+            <h5>Hesabını aç</h5>
+            <p>Sporcu ya da koç olarak ücretsiz kaydol.</p>
+        </div>
+        <div class="adim" data-reveal data-gecikme="1">
+            <span class="adim-no">2</span>
+            <h5>Koçunu seç</h5>
+            <p>Uzmanlığına göre koçları incele, talep gönder.</p>
+        </div>
+        <div class="adim" data-reveal data-gecikme="2">
+            <span class="adim-no">3</span>
+            <h5>Antrenmana başla</h5>
+            <p>Programını uygula, kaydet, gelişimini paylaş.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PROJE ================= -->
+<section class="bolum">
+    <div class="proje-kart" data-reveal>
+        <div class="row g-4 align-items-center">
+            <div class="col-md-8">
+                <span class="bolum-etiket text-white-50">Proje</span>
+                <h3 class="fw-bold mb-2">Bir öğrenci projesi olarak başladı</h3>
+                <p class="mb-0 opacity-75">
+                    Setly, Akdeniz Üniversitesi Bilgisayar Programcılığı bölümünde <b>Sistem Analizi</b> dersi için
+                    ASP.NET Core MVC ile geliştirildi. Analizden tasarıma, veritabanından yayına kadar her adım bu projenin parçası.
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a asp-controller="Home" asp-action="Iletisim" class="btn btn-light fw-semibold">Bize Yaz →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (!girisli)
+{
+    <section class="bolum text-center" data-reveal>
+        <h2 class="bolum-baslik">Hazır mısın?</h2>
+        <p class="text-muted mb-4">Kayıt olmak ücretsiz, bir dakikanı bile almaz.</p>
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-ana btn-lg px-4">Ücretsiz Başla →</a>
+    </section>
+}

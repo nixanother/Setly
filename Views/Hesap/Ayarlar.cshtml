@@ -1,0 +1,111 @@
+﻿@{
+    ViewData["Title"] = "Hesap Ayarları";
+    var eposta = ViewBag.Eposta as string;
+    var adSoyad = ViewBag.AdSoyad as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <span class="bolum-etiket">Hesap</span>
+        <h2 class="bolum-baslik mb-3">⚙️ Hesap ayarları</h2>
+
+        @if (TempData["Mesaj"] != null)
+        {
+            <div class="alert alert-success pano-mesaj">@TempData["Mesaj"]</div>
+        }
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger pano-mesaj">@TempData["Hata"]</div>
+        }
+
+        <!-- Ad soyad -->
+        <div class="card pano-kart mb-4">
+            <div class="card-body">
+                <h5 class="mb-1">Adın</h5>
+                <p class="text-muted small mb-3">Profilinde, gönderilerinde ve yorumlarında bu isim görünür.</p>
+                <form asp-action="AdGuncelle" method="post" class="row g-2">
+                    <div class="col-md-8">
+                        <input name="adSoyad" value="@adSoyad" maxlength="60" class="form-control" required aria-label="Ad soyad" />
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-ana w-100">Kaydet</button>
+                    </div>
+                </form>
+                <div class="small mt-3">
+                    @if (User.KocMu())
+                    {
+                        <a asp-controller="Koclar" asp-action="Duzenle" asp-route-id="@User.KocId()">Unvan, uzmanlık, tanıtım ve fotoğraf için koç profilini düzenle →</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Sosyal" asp-action="Profil" asp-route-id="@User.KullaniciId()">Fotoğraf ve biyografi için profiline git →</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- E-posta -->
+        <div class="card pano-kart mb-4">
+            <div class="card-body">
+                <h5 class="mb-1">E-posta</h5>
+                <p class="text-muted small mb-3">Şu anki adresin: <b>@eposta</b>. Değiştirmek için şifreni de gir.</p>
+                <form asp-action="EpostaGuncelle" method="post" class="row g-2">
+                    <div class="col-md-5">
+                        <input name="eposta" type="email" class="form-control" placeholder="Yeni e-posta" required aria-label="Yeni e-posta" />
+                    </div>
+                    <div class="col-md-4">
+                        <input name="sifre" type="password" class="form-control" placeholder="Şifren" required aria-label="Şifren" autocomplete="current-password" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-cizgi w-100">Değiştir</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Şifre -->
+        <div class="card pano-kart mb-4">
+            <div class="card-body">
+                <h5 class="mb-1">Şifre</h5>
+                <p class="text-muted small mb-3">Yeni şifren en az 6 karakter olmalı.</p>
+                <form asp-action="SifreGuncelle" method="post" class="row g-2">
+                    <div class="col-md-4">
+                        <input name="mevcut" type="password" class="form-control" placeholder="Mevcut şifre" required aria-label="Mevcut şifre" autocomplete="current-password" />
+                    </div>
+                    <div class="col-md-4">
+                        <input name="yeni" type="password" minlength="6" class="form-control" placeholder="Yeni şifre" required aria-label="Yeni şifre" autocomplete="new-password" />
+                    </div>
+                    <div class="col-md-4">
+                        <input name="yeniTekrar" type="password" minlength="6" class="form-control" placeholder="Yeni şifre (tekrar)" required aria-label="Yeni şifre tekrar" autocomplete="new-password" />
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-cizgi">Şifreyi Değiştir</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Hesabı sil -->
+        <div class="card pano-kart mb-4 border-danger">
+            <div class="card-body">
+                <h5 class="mb-1 text-danger">Hesabı sil</h5>
+                <p class="text-muted small mb-3">
+                    Hesabın, gönderilerin, yorumların, beğenilerin, takiplerin ve bildirimlerin kalıcı olarak silinir.
+                    Sporcuysan programın, ilerleme ve antrenman kayıtların; koçsan rutinlerin de silinir. <b>Bu işlem geri alınamaz.</b>
+                </p>
+                <form asp-action="HesapSil" method="post" class="row g-2"
+                      onsubmit="return confirm('Hesabını kalıcı olarak silmek istediğine emin misin? Bu işlem geri alınamaz.');">
+                    <div class="col-md-4">
+                        <input name="sifre" type="password" class="form-control" placeholder="Şifren" required aria-label="Şifren" autocomplete="current-password" />
+                    </div>
+                    <div class="col-md-4">
+                        <input name="onay" class="form-control" placeholder="Onay için SİL yaz" required aria-label="Onay için SİL yaz" autocomplete="off" />
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-danger w-100">Hesabımı Sil</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

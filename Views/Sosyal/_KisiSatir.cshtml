@@ -1,0 +1,26 @@
+@model PTApp.Models.SosyalKisi
+@{
+    var takipEdiyorum = ViewData["TakipEdiyorum"] as bool? == true;
+    var donus = ViewData["Donus"] as string ?? "/";
+    var benId = User.KullaniciId();
+}
+<div class="kisi-satir">
+    <a asp-controller="Sosyal" asp-action="Profil" asp-route-id="@Model.KullaniciId" class="flex-shrink-0">
+        <partial name="_Avatar" model="Model" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-md" } }' />
+    </a>
+    <div class="flex-grow-1 lh-sm overflow-hidden">
+        <a asp-controller="Sosyal" asp-action="Profil" asp-route-id="@Model.KullaniciId" class="kisi-ad fw-semibold">@Model.Ad</a>
+        @if (Model.KocMu)
+        {
+            <span class="badge rozet ms-1">Koç</span>
+        }
+        <div class="small text-muted text-truncate">@(string.IsNullOrWhiteSpace(Model.Biyografi) ? Model.AltBaslik : Model.Biyografi)</div>
+    </div>
+    @if (benId != null && benId != Model.KullaniciId)
+    {
+        <form asp-controller="Sosyal" asp-action="TakipEt" asp-route-id="@Model.KullaniciId" method="post" class="takip-form">
+            <input type="hidden" name="donus" value="@donus" />
+            <button type="submit" class="btn btn-sm btn-takip @(takipEdiyorum ? "takipte" : "")">@(takipEdiyorum ? "Takip Ediliyor" : "Takip Et")</button>
+        </form>
+    }
+</div>

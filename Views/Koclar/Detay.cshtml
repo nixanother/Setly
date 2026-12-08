@@ -1,0 +1,188 @@
+﻿@model PTApp.Models.Koc
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var basHarf = string.Concat(Model.AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(p => p[0]));
+    var kendiProfili = ViewBag.KendiProfili == true;
+    int? seciliKocId = ViewBag.SeciliKocId;
+    var bekleyenTalep = ViewBag.BekleyenTalep as PTApp.Models.KoclukTalebi;
+    var gelenTalepler = ViewBag.GelenTalepler as List<PTApp.Models.KoclukTalebi>;
+}
+
+<a asp-action="Index" class="text-decoration-none small">&larr; Tüm koçlar</a>
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success mt-3 mb-0">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger mt-3 mb-0">@TempData["Hata"]</div>
+}
+
+<div class="card shadow-sm my-3">
+    <div class="card-body d-flex flex-column flex-md-row align-items-center gap-4">
+        @if (!string.IsNullOrEmpty(Model.ProfilFoto))
+        {
+            <img src="@Model.ProfilFoto" class="avatar avatar-buyuk" alt="@Model.AdSoyad" />
+        }
+        else
+        {
+            <div class="avatar avatar-yer avatar-buyuk">@basHarf</div>
+        }
+        <div class="flex-grow-1">
+            <h2 class="mb-1">@Model.AdSoyad</h2>
+            <p class="text-muted mb-2">@Model.Unvan</p>
+            @if (!string.IsNullOrEmpty(Model.Uzmanlik))
+            {
+                <span class="badge rozet mb-2">@Model.Uzmanlik</span>
+            }
+            <p class="mb-0">@Model.Tanitim</p>
+        </div>
+        <div class="align-self-md-start">
+            @if (kendiProfili)
+            {
+                <a asp-action="Duzenle" asp-route-id="@Model.KocId" class="btn btn-outline-secondary">Profili Düzenle</a>
+            }
+            else if (User.MusteriMi())
+            {
+                if (seciliKocId == Model.KocId)
+                {
+                    <span class="badge text-bg-success p-2">✓ Senin koçun</span>
+                }
+                else if (bekleyenTalep != null && bekleyenTalep.KocId == Model.KocId)
+                {
+                    <div class="text-md-end">
+                        <span class="badge text-bg-warning p-2 mb-2">⏳ Talebin beklemede</span>
+                        <form asp-action="TalepIptal" asp-route-id="@bekleyenTalep.TalepId" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Talebi geri çek</button>
+                        </form>
+                    </div>
+                }
+                else if (bekleyenTalep != null)
+                {
+                    <span class="badge text-bg-secondary p-2">Başka bir koça bekleyen talebin var</span>
+                }
+                else
+                {
+                    <form asp-action="TalepGonder" asp-route-id="@Model.KocId" method="post" class="talep-form">
+                        <textarea name="mesaj" rows="3" class="form-control mb-2" placeholder="Hedefin ne? Haftada kaç gün antrenman yapabilirsin?"></textarea>
+                        <button type="submit" class="btn btn-ana w-100">Koçluk Talebi Gönder</button>
+                    </form>
+                }
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Hesap" asp-action="Giris" class="btn btn-ana">Talep göndermek için giriş yap</a>
+            }
+        </div>
+    </div>
+</div>
+
+@if (kendiProfili && gelenTalepler != null)
+{
+    <div class="card shadow-sm mb-4 talep-kart">
+        <div class="card-header bg-white fw-semibold">
+            📩 Gelen Koçluk Talepleri
+            <span class="badge rozet ms-1">@gelenTalepler.Count</span>
+        </div>
+        @if (gelenTalepler.Count == 0)
+        {
+            <div class="card-body text-muted">Bekleyen talep yok.</div>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var t in gelenTalepler)
+                {
+                    <li class="list-group-item d-flex flex-column flex-md-row gap-3 align-items-md-center">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">@t.Musteri?.AdSoyad <span class="small text-muted fw-normal">· @t.Tarih.ToString("dd.MM.yyyy")</span></div>
+                            <div class="small text-muted">@(string.IsNullOrWhiteSpace(t.Mesaj) ? "(Not bırakılmamış)" : t.Mesaj)</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form asp-action="TalepYanitla" asp-route-id="@t.TalepId" method="post">
+                                <input type="hidden" name="kabul" value="true" />
+                                <button type="submit" class="btn btn-sm btn-success">Kabul Et</button>
+                            </form>
+                            <form asp-action="TalepYanitla" asp-route-id="@t.TalepId" method="post">
+                                <input type="hidden" name="kabul" value="false" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h4 class="mb-0">Rutinler</h4>
+    @if (kendiProfili)
+    {
+        <a asp-action="RutinEkle" asp-route-id="@Model.KocId" class="btn btn-ana">+ Rutin Ekle</a>
+    }
+</div>
+
+@if (Model.Rutinler.Count == 0)
+{
+    <p class="text-muted">Henüz rutin paylaşılmadı.</p>
+}
+<div class="row g-3">
+    @foreach (var rutin in Model.Rutinler)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                @if (!string.IsNullOrEmpty(rutin.GorselYolu))
+                {
+                    <a href="@rutin.GorselYolu" target="_blank" title="Görseli büyük aç"><img src="@rutin.GorselYolu" class="card-img-top rutin-gorsel" alt="@rutin.Baslik" /></a>
+                }
+                else
+                {
+                    <div class="rutin-gorsel rutin-yer">@rutin.Baslik</div>
+                }
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title">@rutin.Baslik</h6>
+                    <p class="card-text small text-muted flex-grow-1 rutin-aciklama">@rutin.Aciklama</p>
+                    @if (kendiProfili)
+                    {
+                        <form asp-action="RutinSil" asp-route-id="@rutin.RutinId" method="post" class="text-end">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h4 class="mt-5 mb-3">@(kendiProfili ? "Müşterilerim" : "Müşterileri")</h4>
+@if (Model.Musteriler.Count == 0)
+{
+    <p class="text-muted">Henüz müşterisi yok.</p>
+}
+else if (User.Identity?.IsAuthenticated != true)
+{
+    <p class="text-muted">@Model.Musteriler.Count sporcusu var. Sporcuları görmek için <a asp-controller="Hesap" asp-action="Giris">giriş yap</a>.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var m in Model.Musteriler)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @m.AdSoyad
+                @if (User.IlerlemeGorebilir(m))
+                {
+                    <a asp-controller="Musteriler" asp-action="Detay" asp-route-id="@m.MusteriId" class="btn btn-sm @(kendiProfili ? "btn-ana" : "btn-outline-secondary")">
+                        @(kendiProfili ? "Program / Takip" : "Takip")
+                    </a>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">🔒 Gizli</span>
+                }
+            </li>
+        }
+    </ul>
+}

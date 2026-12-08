@@ -1,0 +1,176 @@
+@model List<PTApp.Models.GonderiKart>
+@{
+    ViewData["Title"] = "Akış";
+    var sekme = ViewBag.Sekme as string ?? "kesfet";
+    var seciliEtiket = ViewBag.SeciliEtiket as string;
+    var etiketler = ViewBag.Etiketler as string[] ?? Array.Empty<string>();
+    var onerilenler = ViewBag.Onerilenler as List<PTApp.Models.SosyalKisi> ?? new();
+    var ben = ViewBag.Ben as PTApp.Models.SosyalKisi;
+    var donus = Context.Request.Path + Context.Request.QueryString;
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="row g-4">
+    <!-- Sol: benim kartım -->
+    <aside class="col-lg-3 d-none d-lg-block">
+        <div class="yapiskan">
+            @if (ben != null)
+            {
+                <div class="card yan-kart text-center">
+                    <div class="kapak"></div>
+                    <div class="card-body pt-0">
+                        <a asp-action="Profil" asp-route-id="@ben.KullaniciId" class="d-inline-block profil-av-sarici">
+                            <partial name="_Avatar" model="ben" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-lg" } }' />
+                        </a>
+                        <h6 class="mt-2 mb-0"><a asp-action="Profil" asp-route-id="@ben.KullaniciId" class="kisi-ad">@ben.Ad</a></h6>
+                        <div class="small text-muted mb-3">@ben.AltBaslik</div>
+                        <div class="d-flex justify-content-around sayilar">
+                            <div><strong>@ViewBag.BenimGonderi</strong><span>Gönderi</span></div>
+                            <div><strong>@ViewBag.BenimTakipci</strong><span>Takipçi</span></div>
+                            <div><strong>@ViewBag.BenimTakip</strong><span>Takip</span></div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card yan-kart">
+                    <div class="card-body">
+                        <h6>Topluluğa katıl 💪</h6>
+                        <p class="small text-muted">Paylaş, beğen, yorum yap ve koçlarını takip et.</p>
+                        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-ana w-100 mb-2">Kayıt Ol</a>
+                        <a asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="@donus" class="btn btn-outline-secondary w-100">Giriş Yap</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <!-- Orta: akış -->
+    <section class="col-lg-6">
+        @if (ben != null)
+        {
+            <div class="card composer mb-3" id="paylas">
+                <div class="card-body">
+                    <form asp-action="Paylas" method="post" enctype="multipart/form-data">
+                        <div class="d-flex gap-2">
+                            <partial name="_Avatar" model="ben" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-md" } }' />
+                            <textarea name="metin" id="paylasMetin" rows="2" maxlength="1000" class="form-control border-0 composer-metin"
+                                      placeholder="Bugün antrenmanın nasıl geçti, @(ben.Ad.Split(' ')[0])?"></textarea>
+                        </div>
+                        <div class="onizleme mt-2 d-none" id="paylasOnizleme">
+                            <img alt="Seçilen fotoğraf" />
+                            <button type="button" class="btn-ikon onizleme-kaldir" aria-label="Fotoğrafı kaldır">✕</button>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2 pt-2 border-top">
+                            <label class="btn btn-sm btn-outline-secondary mb-0" title="Fotoğraf ekle">
+                                📷 Fotoğraf
+                                <input type="file" name="gorsel" id="paylasGorsel" accept=".jpg,.jpeg,.png,.webp" hidden />
+                            </label>
+                            <select name="etiket" class="form-select form-select-sm w-auto">
+                                @foreach (var e in etiketler)
+                                {
+                                    <option value="@e">@e</option>
+                                }
+                            </select>
+                            <span class="small text-muted ms-auto" id="paylasSayac">0/1000</span>
+                            <button type="submit" class="btn btn-ana btn-sm px-3">Paylaş</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <ul class="nav nav-pills sekmeler mb-2">
+            <li class="nav-item">
+                <a class="nav-link @(sekme == "kesfet" ? "active" : "")" asp-action="Index" asp-route-sekme="kesfet">🔥 Keşfet</a>
+            </li>
+            <li class="nav-item">
+                @if (ben != null)
+                {
+                    <a class="nav-link @(sekme == "takip" ? "active" : "")" asp-action="Index" asp-route-sekme="takip">👥 Takip Ettiklerim</a>
+                }
+                else
+                {
+                    <a class="nav-link" asp-controller="Hesap" asp-action="Giris">👥 Takip Ettiklerim</a>
+                }
+            </li>
+        </ul>
+
+        <div class="etiket-filtre mb-3">
+            <a asp-action="Index" asp-route-sekme="@sekme" class="etiket @(seciliEtiket == null ? "secili" : "")">Tümü</a>
+            @foreach (var e in etiketler)
+            {
+                <a asp-action="Index" asp-route-sekme="@sekme" asp-route-etiket="@e" class="etiket @(seciliEtiket == e ? "secili" : "")">@e</a>
+            }
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="card">
+                <div class="card-body text-center text-muted py-5">
+                    @if (sekme == "takip")
+                    {
+                        <p class="mb-1">Takip ettiğin kişilerin gönderisi yok.</p>
+                        <p class="small mb-0">Sağdaki önerilerden birkaç kişiyi takip et 👉</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0">Henüz gönderi yok. İlk paylaşımı sen yap!</p>
+                    }
+                </div>
+            </div>
+        }
+
+        @foreach (var kart in Model)
+        {
+            <partial name="_Gonderi" model="kart" />
+        }
+    </section>
+
+    <!-- Sağ: kimi takip etsem -->
+    <aside class="col-lg-3">
+        <div class="yapiskan">
+            <div class="card yan-kart">
+                <div class="card-body">
+                    <h6 class="mb-3">Kimi takip etsem?</h6>
+                    @if (onerilenler.Count == 0)
+                    {
+                        <p class="small text-muted mb-0">Herkesi takip ediyorsun 🎉</p>
+                    }
+                    @foreach (var k in onerilenler)
+                    {
+                        <div class="d-flex align-items-center gap-2 mb-3 oneri">
+                            <a asp-action="Profil" asp-route-id="@k.KullaniciId">
+                                <partial name="_Avatar" model="k" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-sm" } }' />
+                            </a>
+                            <div class="flex-grow-1 lh-sm overflow-hidden">
+                                <a asp-action="Profil" asp-route-id="@k.KullaniciId" class="kisi-ad fw-semibold small text-truncate d-block">@k.Ad</a>
+                                <span class="small text-muted">@k.AltBaslik</span>
+                            </div>
+                            @if (ben != null)
+                            {
+                                <form asp-action="TakipEt" asp-route-id="@k.KullaniciId" method="post" class="takip-form">
+                                    <input type="hidden" name="donus" value="@donus" />
+                                    <button type="submit" class="btn btn-sm btn-takip">Takip Et</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="~/js/sosyal.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,91 @@
+@model List<PTApp.Models.Bildirim>
+@{
+    ViewData["Title"] = "Bildirimler";
+    var kisiler = ViewBag.Kisiler as Dictionary<int, PTApp.Models.SosyalKisi> ?? new();
+    var yeniler = ViewBag.Yeniler as HashSet<int> ?? new();
+
+    string Ikon(string tur) => tur switch
+    {
+        "Begeni" => "❤️",
+        "Yorum" => "💬",
+        "Takip" => "👤",
+        "YeniTalep" => "📩",
+        "TalepKabul" => "🎉",
+        "TalepRed" => "✖️",
+        "Antrenman" => "💪",
+        _ => "🔔"
+    };
+    string Renk(string tur) => tur switch
+    {
+        "Begeni" => "#fce7f3",
+        "Yorum" => "#e0f2fe",
+        "Takip" => "#ede9fe",
+        "YeniTalep" => "#fef9c3",
+        "TalepKabul" => "#dcfce7",
+        "Antrenman" => "#ffedd5",
+        _ => "#f1f5f9"
+    };
+
+    var gruplar = Model.GroupBy(b => b.Tarih.Date == DateTime.Today ? "Bugün"
+                                   : b.Tarih.Date == DateTime.Today.AddDays(-1) ? "Dün"
+                                   : b.Tarih.Date > DateTime.Today.AddDays(-7) ? "Bu hafta" : "Daha önce");
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="mb-0">🔔 Bildirimler</h2>
+            @if (yeniler.Count > 0)
+            {
+                <span class="badge rozet">@yeniler.Count yeni</span>
+            }
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="card pano-kart"><div class="card-body bos-durum py-5">
+                <div class="fs-1">🔕</div>
+                <p class="mb-1">Henüz bildirimin yok.</p>
+                <small class="text-muted">Paylaşım yaptıkça beğeni, yorum ve takip bildirimleri burada görünür.</small>
+            </div></div>
+        }
+
+        @foreach (var grup in gruplar)
+        {
+            <h6 class="bildirim-grup">@grup.Key</h6>
+            <div class="card pano-kart mb-3">
+                <div class="card-body p-2">
+                    @foreach (var b in grup)
+                    {
+                        var kisi = b.GonderenId != null ? kisiler.GetValueOrDefault(b.GonderenId.Value) : null;
+                        <a href="@(b.Link ?? "#")" class="bildirim @(yeniler.Contains(b.BildirimId) ? "yeni" : "")">
+                            <div class="bildirim-av">
+                                @if (kisi != null)
+                                {
+                                    <partial name="~/Views/Sosyal/_Avatar.cshtml" model="kisi" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-md" } }' />
+                                }
+                                else
+                                {
+                                    <span class="av av-md av-harf" style="background:var(--pt-gradyan)">🔔</span>
+                                }
+                                <span class="bildirim-ikon" style="background:@Renk(b.Tur)">@Ikon(b.Tur)</span>
+                            </div>
+                            <div class="flex-grow-1 lh-sm">
+                                <div><b>@(kisi?.Ad ?? "Setly")</b> @b.Metin</div>
+                                @if (!string.IsNullOrWhiteSpace(b.Ozet))
+                                {
+                                    <div class="small text-muted bildirim-ozet">“@b.Ozet”</div>
+                                }
+                                <small class="text-muted">@Zaman.Once(b.Tarih)</small>
+                            </div>
+                            @if (yeniler.Contains(b.BildirimId))
+                            {
+                                <span class="yeni-nokta" aria-label="Yeni"></span>
+                            }
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

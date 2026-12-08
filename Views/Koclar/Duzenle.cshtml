@@ -1,0 +1,59 @@
+﻿@model PTApp.Models.Koc
+@{
+    ViewData["Title"] = "Profili Düzenle";
+}
+
+<a asp-action="Detay" asp-route-id="@Model.KocId" class="text-decoration-none small">&larr; Profile dön</a>
+<h2 class="my-3">Profili Düzenle</h2>
+
+<div class="card shadow-sm form-kart">
+    <div class="card-body">
+        <form asp-action="Duzenle" asp-route-id="@Model.KocId" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+                @if (!string.IsNullOrEmpty(Model.ProfilFoto))
+                {
+                    <img src="@Model.ProfilFoto" class="avatar" alt="Profil fotoğrafı" />
+                }
+                else
+                {
+                    <div class="avatar avatar-yer">?</div>
+                }
+                <div class="flex-grow-1">
+                    <label class="form-label">Profil fotoğrafı</label>
+                    <input type="file" name="foto" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="form-text">JPG, PNG veya WEBP, en fazla 5 MB. Boş bırakırsan eski fotoğraf kalır.</div>
+                    @if (!string.IsNullOrEmpty(Model.ProfilFoto))
+                    {
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="fotoKaldir" value="true" id="fotoKaldir" />
+                            <label class="form-check-label small" for="fotoKaldir">Profil fotoğrafımı kaldır</label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Ad Soyad</label>
+                <input name="adSoyad" value="@Model.AdSoyad" class="form-control" required />
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Unvan</label>
+                    <input name="unvan" value="@Model.Unvan" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Uzmanlık</label>
+                    <input name="uzmanlik" value="@Model.Uzmanlik" class="form-control" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tanıtım</label>
+                <textarea name="tanitim" rows="4" class="form-control">@Model.Tanitim</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-ana">Kaydet</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+@model PTApp.Models.SosyalKisi
+@{
+    // Kullanım: <partial name="_Avatar" model="kisi" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-sm" } }' />
+    var boyut = ViewData["Boyut"] as string ?? "av-sm";
+}
+@if (!string.IsNullOrEmpty(Model.Foto))
+{
+    <img src="@Model.Foto" alt="@Model.Ad" class="av @boyut" loading="lazy" />
+}
+else
+{
+    <span class="av av-harf @boyut" style="background:@Model.Renk">@Model.BasHarf</span>
+}
