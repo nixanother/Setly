@@ -21,6 +21,8 @@
 <body>
     @{
         var girisli = User.Identity?.IsAuthenticated == true;
+        var admin = girisli && User.AdminMi();
+        var uye = girisli && !admin; // koç ya da sporcu
         var benId = User.KullaniciId();
         var okunmamis = girisli && benId != null ? Db.Bildirimler.Count(b => b.AliciId == benId && !b.Okundu) : 0;
         var okunmamisMesaj = girisli ? MesajVeri.Okunmamis(Db, benId) : 0;
@@ -40,7 +42,7 @@
                 <a class="navbar-brand marka" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/img/logo.svg" alt="" class="marka-logo" />Set<span class="gradyan-yazi">ly</span></a>
 
                 <div class="d-flex align-items-center gap-1 d-sm-none">
-                    @if (girisli)
+                    @if (uye)
                     {
                         <a asp-controller="Sosyal" asp-action="Ara" class="ust-ikon" aria-label="Ara">
                             <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
@@ -64,7 +66,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark @Aktif("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-                        @if (girisli)
+                        @if (uye)
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark @(profilim ? "" : Aktif("Sosyal"))" asp-area="" asp-controller="Sosyal" asp-action="Index">🔥 Akış</a>
@@ -73,10 +75,16 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark @Aktif("Koclar")" asp-area="" asp-controller="Koclar" asp-action="Index">Koçlar</a>
                         </li>
-                        @if (girisli)
+                        @if (uye)
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark @Aktif("Musteriler")" asp-area="" asp-controller="Musteriler" asp-action="Index">Sporcular</a>
+                            </li>
+                        }
+                        else if (admin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @Aktif("Admin")" asp-area="" asp-controller="Admin" asp-action="Index">🛡️ Yönetim Paneli</a>
                             </li>
                         }
                         else
@@ -90,7 +98,7 @@
                         }
                     </ul>
 
-                    @if (girisli)
+                    @if (uye)
                     {
                         <form asp-controller="Sosyal" asp-action="Ara" method="get" class="ust-arama d-none d-lg-flex me-2" role="search">
                             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
@@ -101,6 +109,8 @@
                     <ul class="navbar-nav align-items-sm-center gap-2">
                         @if (girisli)
                         {
+                            if (uye)
+                            {
                             <li class="nav-item d-none d-sm-block">
                                 <a class="nav-link text-dark zil @Aktif("Mesaj")" asp-controller="Mesaj" asp-action="Index" title="Mesajlar" aria-label="Mesajlar">
                                     💬
@@ -119,17 +129,25 @@
                                     }
                                 </a>
                             </li>
+                            }
                             <li class="nav-item dropdown">
                                 <a class="nav-link text-dark dropdown-toggle d-flex align-items-center gap-2 kullanici-menu" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <span class="av av-xs av-harf" style="background:var(--pt-gradyan)">@ilkHarf</span>
                                     <span>@User.Identity!.Name</span>
-                                    <span class="badge rozet">@(User.KocMu() ? "Koç" : "Sporcu")</span>
+                                    <span class="badge rozet">@(admin ? "Yönetici" : User.KocMu() ? "Koç" : "Sporcu")</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end acilir-menu">
+                                    @if (admin)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">🛡️ Yönetim Paneli</a></li>
+                                    }
+                                    else
+                                    {
                                     <li><a class="dropdown-item" asp-controller="Sosyal" asp-action="Profil" asp-route-id="@benId">👤 Profilim</a></li>
                                     <li><a class="dropdown-item" href="@panelUrl">@(User.KocMu() ? "📋 Koç Panelim" : "📈 Program & Takip")</a></li>
                                     <li><a class="dropdown-item" asp-controller="Mesaj" asp-action="Index">💬 Mesajlar @(okunmamisMesaj > 0 ? $"({okunmamisMesaj})" : "")</a></li>
                                     <li><a class="dropdown-item" asp-controller="Bildirim" asp-action="Index">🔔 Bildirimler @(okunmamis > 0 ? $"({okunmamis})" : "")</a></li>
+                                    }
                                     <li><a class="dropdown-item" asp-controller="Hesap" asp-action="Ayarlar">⚙️ Hesap Ayarları</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
@@ -169,7 +187,14 @@
 
     <!-- Telefonda alttaki uygulama menüsü -->
     <nav class="alt-menu d-sm-none" aria-label="Alt menü">
-        @if (girisli)
+        @if (admin)
+        {
+            <a asp-controller="Admin" asp-action="Index" class="@Aktif("Admin", "Index")"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Genel</span></a>
+            <a asp-controller="Admin" asp-action="Kullanicilar" class="@Aktif("Admin", "Kullanicilar")"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5" /></svg><span>Kullanıcılar</span></a>
+            <a asp-controller="Admin" asp-action="Gonderiler" class="@Aktif("Admin", "Gonderiler")"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" /></svg><span>Gönderiler</span></a>
+            <a asp-controller="Admin" asp-action="Iletisim" class="@Aktif("Admin", "Iletisim")"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6" /></svg><span>İletişim</span></a>
+        }
+        else if (uye)
         {
             <a asp-controller="Home" asp-action="Index" class="@Aktif("Home", "Index")">
                 <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg><span>Ana Sayfa</span>

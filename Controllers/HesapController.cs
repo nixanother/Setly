@@ -213,6 +213,11 @@ public class HesapController : Controller
     {
         var kullanici = _db.Kullanicilar.Find(User.KullaniciId());
         if (kullanici == null) return NotFound();
+        if (kullanici.Rol == "Admin")
+        {
+            TempData["Hata"] = "Yönetici hesabı silinemez.";
+            return RedirectToAction(nameof(Ayarlar));
+        }
 
         if (_hasher.VerifyHashedPassword(kullanici, kullanici.SifreHash, sifre ?? "") == PasswordVerificationResult.Failed)
         {
@@ -251,5 +256,6 @@ public class HesapController : Controller
     private Task OturumAc(Kullanici kullanici) => Oturum.AcAsync(HttpContext, _db, kullanici);
 
     // Girişten sonra kişisel panoya (ana sayfa) git
-    private IActionResult PanelineGit(Kullanici kullanici) => RedirectToAction("Index", "Home");
+    private IActionResult PanelineGit(Kullanici kullanici) =>
+        kullanici.Rol == "Admin" ? RedirectToAction("Index", "Admin") : RedirectToAction("Index", "Home");
 }

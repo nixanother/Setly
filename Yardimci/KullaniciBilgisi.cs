@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using PTApp.Models;
 
 namespace PTApp.Yardimci;
@@ -8,6 +8,8 @@ namespace PTApp.Yardimci;
 public static class KullaniciBilgisi
 {
     public static bool KocMu(this ClaimsPrincipal user) => user.IsInRole("Koc");
+
+    public static bool AdminMi(this ClaimsPrincipal user) => user.IsInRole("Admin");
 
     public static bool MusteriMi(this ClaimsPrincipal user) => user.IsInRole("Musteri");
 

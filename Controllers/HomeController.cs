@@ -19,6 +19,7 @@ public class HomeController : Controller
     public IActionResult Index()
     {
         // Giriş yapmışsa reklam sayfası yerine kişisel pano
+        if (User.AdminMi()) return RedirectToAction("Index", "Admin");
         var benId = User.KullaniciId();
         if (benId != null)
         {

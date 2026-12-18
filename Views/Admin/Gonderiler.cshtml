@@ -1,0 +1,36 @@
+@model List<GonderiKart>
+@{
+    ViewData["Title"] = "Gönderiler";
+}
+<partial name="_AdminMenu" />
+<p class="text-muted">Akıştaki son 100 gönderi. Uygunsuz içeriği buradan kaldırabilirsin; beğeni ve yorumları da silinir.</p>
+
+<div class="admin-gonderiler">
+    @foreach (var k in Model)
+    {
+        <div class="card pano-kart">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <partial name="~/Views/Sosyal/_Avatar.cshtml" model="k.Yazar" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-sm" } }' />
+                    <div class="lh-sm flex-grow-1">
+                        <b>@k.Yazar.Ad</b><br />
+                        <small class="text-muted">@Zaman.Once(k.Gonderi.Tarih) · @k.Gonderi.Etiket</small>
+                    </div>
+                    <form asp-action="GonderiSil" asp-route-id="@k.Gonderi.GonderiId" method="post" onsubmit="return confirm('Bu gönderi kaldırılsın mı?');">
+                        <button class="btn btn-sm btn-outline-danger">Kaldır</button>
+                    </form>
+                </div>
+                <p class="mb-2 gonderi-metin">@k.Gonderi.Metin</p>
+                @if (!string.IsNullOrEmpty(k.Gonderi.GorselYolu))
+                {
+                    <img src="@k.Gonderi.GorselYolu" alt="" class="admin-gonderi-gorsel" loading="lazy" />
+                }
+                <small class="text-muted">♥ @k.BegeniSayisi · 💬 @k.YorumSayisi</small>
+            </div>
+        </div>
+    }
+</div>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz gönderi yok.</p>
+}

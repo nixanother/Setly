@@ -1,4 +1,4 @@
-using PTApp.Data;
+﻿using PTApp.Data;
 using PTApp.Models;
 
 namespace PTApp.Yardimci;
@@ -52,7 +52,7 @@ public static class SosyalVeri
             : db.Takipler.Where(t => t.TakipEdenId == benId).Select(t => t.TakipEdilenId).ToList();
 
         var adaylar = db.Kullanicilar
-            .Where(k => k.KullaniciId != benId && !takipEttiklerim.Contains(k.KullaniciId))
+            .Where(k => k.KullaniciId != benId && k.Rol != "Admin" && !takipEttiklerim.Contains(k.KullaniciId))
             .Select(k => k.KullaniciId)
             .ToList();
 

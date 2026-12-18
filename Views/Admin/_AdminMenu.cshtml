@@ -1,0 +1,25 @@
+@{
+    var aktif = ViewContext.RouteData.Values["action"]?.ToString();
+    string A(string a) => aktif == a ? "aktif" : "";
+}
+<div class="admin-ust">
+    <div>
+        <span class="admin-rozet">🛡️ Yönetim Paneli</span>
+        <h1 class="admin-baslik">@ViewData["Title"]</h1>
+    </div>
+    <a href="http://ptapp.runasp.net" class="btn btn-cizgi btn-sm" target="_blank" rel="noopener">Siteyi aç ↗</a>
+</div>
+<nav class="admin-sekmeler" aria-label="Yönetim menüsü">
+    <a asp-action="Index" class="@A("Index")">📊 Genel Bakış</a>
+    <a asp-action="Kullanicilar" class="@A("Kullanicilar")">👥 Kullanıcılar</a>
+    <a asp-action="Gonderiler" class="@A("Gonderiler")">📝 Gönderiler</a>
+    <a asp-action="Iletisim" class="@A("Iletisim")">✉️ İletişim Mesajları</a>
+</nav>
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success pano-mesaj">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger pano-mesaj">@TempData["Hata"]</div>
+}

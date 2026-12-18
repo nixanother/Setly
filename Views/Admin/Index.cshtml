@@ -1,0 +1,78 @@
+@model PTApp.Controllers.AdminPano
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var enCok = Math.Max(1, Model.Gunler.Max(g => Math.Max(g.Gonderi, g.Antrenman)));
+}
+<partial name="_AdminMenu" />
+
+<div class="admin-istatistik">
+    <div class="ai-kart" style="--renk:#4f46e5"><span>👥</span><strong>@Model.KullaniciSayisi</strong><small>Kullanıcı</small></div>
+    <div class="ai-kart" style="--renk:#ec4899"><span>🏋️</span><strong>@Model.KocSayisi</strong><small>Koç</small></div>
+    <div class="ai-kart" style="--renk:#06b6d4"><span>🏃</span><strong>@Model.SporcuSayisi</strong><small>Sporcu</small></div>
+    <div class="ai-kart" style="--renk:#8b5cf6"><span>📝</span><strong>@Model.GonderiSayisi</strong><small>Gönderi</small></div>
+    <div class="ai-kart" style="--renk:#f97316"><span>🔥</span><strong>@Model.AntrenmanSayisi</strong><small>Antrenman kaydı</small></div>
+    <div class="ai-kart" style="--renk:#65a30d"><span>💬</span><strong>@Model.MesajSayisi</strong><small>Mesaj</small></div>
+    <div class="ai-kart" style="--renk:#0f172a"><span>⏳</span><strong>@Model.BekleyenTalep</strong><small>Bekleyen talep</small></div>
+    <div class="ai-kart" style="--renk:#e11d48"><span>✉️</span><strong>@Model.IletisimSayisi</strong><small>İletişim mesajı</small></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card pano-kart h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Son 14 gün</h5>
+                    <div class="grafik-lejant"><i style="background:#8b5cf6"></i>Gönderi <i style="background:#f97316"></i>Antrenman</div>
+                </div>
+                <div class="admin-grafik">
+                    @foreach (var g in Model.Gunler)
+                    {
+                        <div class="ag-gun" title="@g.Gun.ToString("dd.MM") · @g.Gonderi gönderi · @g.Antrenman antrenman">
+                            <div class="ag-cubuklar">
+                                <span style="height:@(g.Gonderi * 100 / enCok)%;background:#8b5cf6"></span>
+                                <span style="height:@(g.Antrenman * 100 / enCok)%;background:#f97316"></span>
+                            </div>
+                            <small>@g.Gun.ToString("dd.MM")</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card pano-kart h-100">
+            <div class="card-body">
+                <h5 class="mb-3">🏆 En aktif sporcular</h5>
+                @if (Model.EnAktifler.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Henüz antrenman kaydı yok.</p>
+                }
+                @foreach (var (ad, sayi) in Model.EnAktifler)
+                {
+                    <div class="d-flex justify-content-between py-2 border-bottom"><span>@ad</span><b>@sayi antrenman</b></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card pano-kart">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">✉️ Son iletişim mesajları</h5>
+                    <a asp-action="Iletisim" class="small">Tümü →</a>
+                </div>
+                @if (Model.SonIletisim.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Henüz mesaj yok.</p>
+                }
+                @foreach (var m in Model.SonIletisim)
+                {
+                    <div class="py-2 border-bottom">
+                        <b>@m.AdSoyad</b> <span class="badge bg-light text-dark">@m.Konu</span> <small class="text-muted">@Zaman.Once(m.Tarih)</small>
+                        <div class="text-muted small text-truncate">@m.Mesaj</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

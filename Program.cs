@@ -200,6 +200,7 @@ END");
     GuvenlikGuncelleme.Uygula(db); // eski @ptapp.com hesaplarını yeni e-posta/şifreye taşır (bir kez)
     HesapSilici.AdaGoreSil(db, "mustafa", "lenk"); // proje sahibinin isteğiyle silinen hesap (yoksa bir şey yapmaz)
     SeedData.Ekle(db); // boşsa örnek verileri ekle
+    YoneticiHesabi.Olustur(db); // hiç yönetici yoksa admin hesabı (yonetici@setly.app)
     SeedData.GercekMusterileriEkle(db); // Bahattin ve Yunus Emre (yoksa ekle)
     SeedData.AhmetGorselleriniEkle(db); // Ahmet'in fotoğrafı ve Preacher Curl (yoksa ekle)
     SeedData.TalepOrnekleriniEkle(db); // örnek bekleyen koçluk talebi (tablo boşsa)

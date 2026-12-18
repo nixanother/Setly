@@ -1,0 +1,52 @@
+@model List<PTApp.Controllers.AdminKullanici>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var rol = ViewBag.Rol as string;
+}
+<partial name="_AdminMenu" />
+
+<form method="get" class="admin-filtre">
+    <input name="q" value="@ViewBag.Q" class="form-control" placeholder="Ad ya da e-posta ara..." aria-label="Ara" />
+    <select name="rol" class="form-select" aria-label="Rol">
+        <option value="">Tüm roller</option>
+        <option value="Koc" selected="@(rol == "Koc")">Koçlar</option>
+        <option value="Musteri" selected="@(rol == "Musteri")">Sporcular</option>
+    </select>
+    <button class="btn btn-ana">Filtrele</button>
+</form>
+
+<div class="card pano-kart">
+    <div class="table-responsive">
+        <table class="table admin-tablo align-middle mb-0">
+            <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Durum</th><th class="text-center">Gönderi</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Sosyal" asp-action="Profil" asp-route-id="@s.Kisi.KullaniciId" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                                <partial name="~/Views/Sosyal/_Avatar.cshtml" model="s.Kisi" view-data='new ViewDataDictionary(ViewData) { { "Boyut", "av-sm" } }' />
+                                <b>@s.Kisi.Ad</b>
+                            </a>
+                        </td>
+                        <td class="text-muted small">@s.Eposta</td>
+                        <td><span class="rol-rozet @(s.Kisi.KocMu ? "koc" : "")">@(s.Kisi.KocMu ? "Koç" : "Sporcu")</span></td>
+                        <td class="small text-muted">@s.Detay</td>
+                        <td class="text-center">@s.GonderiSayisi</td>
+                        <td class="text-end">
+                            <form asp-action="KullaniciSil" asp-route-id="@s.Kisi.KullaniciId" method="post"
+                                  onsubmit="return confirm('@s.Kisi.Ad hesabı ve tüm verileri kalıcı olarak silinecek. Emin misin?');">
+                                <button class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Sonuç bulunamadı.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="text-muted small mt-2">@Model.Count kullanıcı listeleniyor.</p>

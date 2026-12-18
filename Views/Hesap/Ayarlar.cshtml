@@ -18,7 +18,8 @@
             <div class="alert alert-danger pano-mesaj">@TempData["Hata"]</div>
         }
 
-        <!-- Ad soyad -->
+        @if (!User.AdminMi())
+        {
         <div class="card pano-kart mb-4">
             <div class="card-body">
                 <h5 class="mb-1">Adın</h5>
@@ -43,6 +44,7 @@
                 </div>
             </div>
         </div>
+        }
 
         <!-- E-posta -->
         <div class="card pano-kart mb-4">
@@ -85,7 +87,8 @@
             </div>
         </div>
 
-        <!-- Hesabı sil -->
+        @if (!User.AdminMi())
+        {
         <div class="card pano-kart mb-4 border-danger">
             <div class="card-body">
                 <h5 class="mb-1 text-danger">Hesabı sil</h5>
@@ -107,5 +110,6 @@
                 </form>
             </div>
         </div>
+        }
     </div>
 </div>

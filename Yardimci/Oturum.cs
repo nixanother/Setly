@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using PTApp.Data;
@@ -11,9 +11,12 @@ public static class Oturum
 {
     public static async Task AcAsync(HttpContext http, AppDbContext db, Kullanici kullanici)
     {
-        string adSoyad = kullanici.Rol == "Koc"
-            ? db.Koclar.Find(kullanici.KocId)?.AdSoyad ?? ""
-            : db.Musteriler.Find(kullanici.MusteriId)?.AdSoyad ?? "";
+        string adSoyad = kullanici.Rol switch
+        {
+            "Admin" => "Setly Yönetici",
+            "Koc" => db.Koclar.Find(kullanici.KocId)?.AdSoyad ?? "",
+            _ => db.Musteriler.Find(kullanici.MusteriId)?.AdSoyad ?? ""
+        };
 
         var bilgiler = new List<Claim>
         {
